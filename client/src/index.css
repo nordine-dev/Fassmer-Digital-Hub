@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+/* Design tokens: navy for structure, white surfaces, status colours for meaning only. */
+@theme {
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --color-navy-50: #f1f5fa;
+  --color-navy-100: #dfe8f2;
+  --color-navy-200: #c0d0e2;
+  --color-navy-300: #93aeca;
+  --color-navy-600: #275584;
+  --color-navy-700: #1b4069;
+  --color-navy-800: #12305a;
+  --color-navy-900: #0b1f3a;
+}
+
+@layer base {
+  body {
+    @apply bg-navy-50 text-navy-900 antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-sky-500;
+  }
+}

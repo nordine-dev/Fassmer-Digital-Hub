@@ -1,0 +1,55 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import * as authApi from '../api/auth.js';
+import { onSessionExpired, tokenStore } from '../api/client.js';
+
+const AuthContext = createContext(null);
+export const useAuth = () => useContext(AuthContext);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  // 'loading' while a stored token is checked; 'error' if the server cannot be asked.
+  const [status, setStatus] = useState(tokenStore.get() ? 'loading' : 'ready');
+
+  const logout = useCallback(() => {
+    tokenStore.clear();
+    setUser(null);
+    setStatus('ready');
+  }, []);
+
+  const restoreSession = useCallback(async () => {
+    if (!tokenStore.get()) return;
+    setStatus('loading');
+    try {
+      setUser(await authApi.fetchCurrentUser());
+      setStatus('ready');
+    } catch (error) {
+      // A 401 is handled by onSessionExpired. Anything else keeps the token for a retry.
+      if (error.response?.status !== 401) setStatus('error');
+    }
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = onSessionExpired(logout);
+    restoreSession();
+    return unsubscribe;
+  }, [logout, restoreSession]);
+
+  const value = useMemo(() => {
+    const startSession = ({ user: signedIn, token }) => {
+      tokenStore.set(token);
+      setUser(signedIn);
+      setStatus('ready');
+    };
+    return {
+      user,
+      status,
+      isAdmin: user?.role === 'admin',
+      login: async (credentials) => startSession(await authApi.login(credentials)),
+      register: async (details) => startSession(await authApi.register(details)),
+      logout,
+      restoreSession,
+    };
+  }, [user, status, logout, restoreSession]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}

@@ -1,0 +1,35 @@
+import { BOAT_STATUSES, BOAT_TYPES } from '../../utils/boatOptions.js';
+import { useForm } from '../../utils/useForm.js';
+import { validateBoat } from '../../utils/validation.js';
+import Alert from '../ui/Alert.jsx';
+import Button from '../ui/Button.jsx';
+import Card from '../ui/Card.jsx';
+import Field from '../ui/Field.jsx';
+
+const EMPTY = { name: '', identificationNumber: '', type: '', manufacturer: '', yearOfManufacture: '', status: 'In service' };
+
+export default function BoatForm({ boat = EMPTY, submitLabel, cancelTo, onSave }) {
+  const initial = Object.fromEntries(Object.keys(EMPTY).map((key) => [key, String(boat[key])]));
+  const { field, onSubmit, formError, busy } = useForm(initial, validateBoat, (values) =>
+    onSave({ ...values, yearOfManufacture: Number(values.yearOfManufacture) }),
+  );
+  return (
+    <Card className="mt-6">
+      <form onSubmit={onSubmit} noValidate className="space-y-6">
+        {formError && <Alert>{formError}</Alert>}
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Bootsname" maxLength={100} {...field('name')} />
+          <Field label="Kennnummer" maxLength={30} hint="Muss eindeutig sein, zum Beispiel LB-0042" {...field('identificationNumber')} />
+          <Field label="Typ" options={BOAT_TYPES} placeholder="Typ wählen" {...field('type')} />
+          <Field label="Hersteller" maxLength={100} {...field('manufacturer')} />
+          <Field label="Baujahr" inputMode="numeric" maxLength={4} {...field('yearOfManufacture')} />
+          <Field label="Status" options={BOAT_STATUSES} {...field('status')} />
+        </div>
+        <div className="flex justify-end gap-3">
+          <Button variant="secondary" to={cancelTo}>Abbrechen</Button>
+          <Button type="submit" disabled={busy}>{busy ? 'Wird gespeichert' : submitLabel}</Button>
+        </div>
+      </form>
+    </Card>
+  );
+}
