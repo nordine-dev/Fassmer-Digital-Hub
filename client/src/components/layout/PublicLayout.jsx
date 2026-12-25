@@ -14,7 +14,7 @@ export default function PublicLayout() {
         <Outlet />
       </main>
       <footer className="flex flex-wrap justify-between gap-2 px-4 py-5 text-xs text-navy-600 sm:px-8">
-        <span>Unabhängiges Demoprojekt. Kein offizielles Fassmer-Produkt.</span>
+        <span>Kein offizielles Fassmer-Produkt.</span>
         <Link to="/status" className="underline">Systemstatus</Link>
       </footer>
     </div>

@@ -10,7 +10,7 @@ function checkPasswords(passwords) {
     if (!result.success) throw new Error(`${variable}: ${result.error.issues[0].message}`);
   }
   if (new Set(Object.values(passwords)).size !== Object.keys(passwords).length) {
-    throw new Error('Die Demokonten müssen unterschiedliche Passwörter haben');
+    throw new Error('Die Beispielkonten müssen unterschiedliche Passwörter haben');
   }
 }
 

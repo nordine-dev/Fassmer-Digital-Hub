@@ -20,7 +20,7 @@ function describe(health, failed) {
       : { tone: 'neutral', label: 'Wird geprüft', text: 'Verbindung zur API wird aufgebaut.' };
   const ai =
     health?.ai.mode === 'demo'
-      ? { tone: 'warning', label: 'Demomodus', text: 'Kein KI-Anbieter verbunden. Die Antworten sind Beispiele.' }
+      ? { tone: 'warning', label: 'Ohne KI-Anbieter', text: 'Die Antworten folgen festen Regeln und sind Beispiele.' }
       : UNKNOWN;
   return [
     { name: 'API-Server', icon: Server, ...api },

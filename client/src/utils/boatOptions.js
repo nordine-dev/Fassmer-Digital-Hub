@@ -7,3 +7,10 @@ export const STATUS_TONES = {
   'Out of service': 'danger',
   Retired: 'neutral',
 };
+// Chart colours, always shown together with the label.
+export const STATUS_COLORS = {
+  'In service': '#059669',
+  'Under maintenance': '#f59e0b',
+  'Out of service': '#dc2626',
+  Retired: '#9fb0d0',
+};

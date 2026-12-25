@@ -22,7 +22,7 @@ export default function Sidebar({ onNavigate }) {
   return (
     <div className="flex h-full flex-col bg-navy-900 text-white">
       <div className="px-5 py-6">
-        <Brand logoOnly />
+        <Brand />
       </div>
       <nav aria-label="Hauptmenü" className="flex-1 space-y-1 overflow-y-auto pr-3">
         {NAV_ITEMS.filter(({ area }) => !area || can(user, area)).map(({ to, label, icon: Icon }) => (
@@ -51,7 +51,7 @@ export default function Sidebar({ onNavigate }) {
         </button>
       </div>
       <p className="border-t border-navy-800 px-5 py-4 text-xs leading-relaxed text-navy-300">
-        Unabhängiges Demoprojekt. Kein offizielles Fassmer-Produkt.
+        Kein offizielles Fassmer-Produkt.
       </p>
     </div>
   );

@@ -6,13 +6,13 @@ import { DEMO_INSPECTOR } from './demoData.js';
 
 // Fictional results: [boat ID, months ago, status, { checklist label: [severity, description] }]
 const DEMO_INSPECTIONS = [
-  ['DEMO-LB-001', 5, 'Completed', {}],
-  ['DEMO-FF-001', 4, 'Completed', { 'Seals and gaskets': ['Medium', 'Sichtbarer Verschleiß an der Dichtung der Heckluke.'] }],
-  ['DEMO-LB-002', 3, 'Completed', { 'Interior emergency light': ['High', 'Die Leuchte schaltet sich nicht ein.'], 'Terminals and cables': ['Medium', 'Verfärbung an einer Anschlussklemme.'] }],
-  ['DEMO-TD-001', 2, 'Completed', {}],
-  ['DEMO-RB-001', 1, 'Completed', { 'Radio equipment': ['High', 'Bei der Prüfung kein Ton aus dem Lautsprecher.'], 'Fenders and grab lines': ['Low', 'Eine Greifleine ist ausgefranst.'] }],
-  ['DEMO-LB-001', 0, 'Completed', { 'Charge indicator': ['Low', 'Die Anzeige ist schlecht lesbar.'] }],
-  ['DEMO-FF-002', 0, 'In progress', {}],
+  ['FA-LB-001', 5, 'Completed', {}],
+  ['FA-FF-001', 4, 'Completed', { 'Seals and gaskets': ['Medium', 'Sichtbarer Verschleiß an der Dichtung der Heckluke.'] }],
+  ['FA-LB-002', 3, 'Completed', { 'Interior emergency light': ['High', 'Die Leuchte schaltet sich nicht ein.'], 'Terminals and cables': ['Medium', 'Verfärbung an einer Anschlussklemme.'] }],
+  ['FA-TD-001', 2, 'Completed', {}],
+  ['FA-RB-001', 1, 'Completed', { 'Radio equipment': ['High', 'Bei der Prüfung kein Ton aus dem Lautsprecher.'], 'Fenders and grab lines': ['Low', 'Eine Greifleine ist ausgefranst.'] }],
+  ['FA-LB-001', 0, 'Completed', { 'Charge indicator': ['Low', 'Die Anzeige ist schlecht lesbar.'] }],
+  ['FA-FF-002', 0, 'In progress', {}],
 ];
 
 /** Adds demo inspections to the demo boats. Runs only while there are no inspections or issues. */
@@ -26,7 +26,7 @@ export async function seedInspections(now = new Date()) {
   ]);
   const byId = new Map(boats.map((boat) => [boat.identificationNumber, boat]));
   if (!inspector || DEMO_INSPECTIONS.some(([id]) => !byId.has(id))) {
-    throw new Error('Das Demo-Prüferkonto oder ein Demoboot fehlt. Es wurde nichts geändert.');
+    throw new Error('Das Prüferkonto oder ein Beispielboot fehlt. Es wurde nichts geändert.');
   }
 
   const documents = DEMO_INSPECTIONS.map(([id, monthsAgo, status, problems]) => {
@@ -41,7 +41,7 @@ export async function seedInspections(now = new Date()) {
       inspectionDate: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsAgo, 1)),
       status,
       completedAt: completed ? now : null,
-      generalNotes: 'Fiktive Demoprüfung.',
+      generalNotes: 'Fiktive Beispielprüfung.',
       checklist: createChecklist().map((item) => {
         const problem = problems[item.label];
         if (problem) return { ...item, result: 'Problem', severity: problem[0], problemDescription: problem[1] };

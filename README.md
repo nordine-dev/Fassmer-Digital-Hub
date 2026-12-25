@@ -2,17 +2,17 @@
 
 Prototyp einer Webanwendung für die Prüfung und Instandhaltung von Rettungsbooten und Sicherheitsausrüstung.
 
-Dies ist ein unabhängiges Demoprojekt und kein offizielles Fassmer-Produkt.
+Dies ist kein offizielles Fassmer-Produkt.
 
 ## Aktueller Stand
 
 | Phase | Umfang | Stand |
 |---|---|---|
 | 2 | Grundgerüst mit React und Express | Fertig |
-| 3 | Anbindung an MongoDB Atlas, Datenmodelle und Demodaten | Fertig |
+| 3 | Anbindung an MongoDB Atlas, Datenmodelle und Beispieldaten | Fertig |
 | 4 | Registrierung, Anmeldung und Bootsverwaltung | Fertig |
 | 5 | Bootsprüfungen, Prüfhistorie, Übersicht und responsive Darstellung | Fertig |
-| 6 | KI-Assistent im Demomodus, Behebung von Wartungsmängeln | Fertig |
+| 6 | KI-Assistent mit festen Regeln, Behebung von Wartungsmängeln | Fertig |
 | 7 | PDF-Prüfberichte, Benutzerverwaltung, Rollen, Einstellungen und Änderungsprotokoll | Fertig |
 | 8 | Abschlusstest | Noch nicht umgesetzt |
 
@@ -49,7 +49,7 @@ Dies ist ein unabhängiges Demoprojekt und kein offizielles Fassmer-Produkt.
 
 5. `SEED_ADMIN_PASSWORD` und `SEED_INSPECTOR_PASSWORD` in `server/.env` setzen: jeweils 12 bis 72 Zeichen und voneinander verschieden.
 
-6. Demodaten einmalig anlegen:
+6. Beispieldaten einmalig anlegen:
 
    ```
    cd server
@@ -66,7 +66,7 @@ Dies ist ein unabhängiges Demoprojekt und kein offizielles Fassmer-Produkt.
 
    Voraussetzung sind die Konten und Boote aus Schritt 6. Gibt es bereits Prüfungen, bricht der Befehl ohne Änderung ab.
 
-## Demokonten
+## Beispielkonten
 
 | E-Mail-Adresse | Rolle | Passwort |
 |---|---|---|
@@ -144,7 +144,7 @@ Der Verlauf bleibt vollständig erhalten. Öffnet die Administration einen Mange
 
 ## KI-Assistent
 
-**Der Assistent läuft im Demomodus.** Seine Antworten folgen festen Regeln in `server/src/services/ai/demoProvider.js`. Es wird kein KI-Modell verwendet, und keine Daten verlassen den Server. Er versteht deutsche und englische Beschreibungen und antwortet auf Deutsch.
+**Kein KI-Anbieter ist verbunden.** Die Antworten des Assistenten folgen festen Regeln in `server/src/services/ai/demoProvider.js`. Es wird kein KI-Modell verwendet, und keine Daten verlassen den Server. Er versteht deutsche und englische Beschreibungen und antwortet auf Deutsch.
 
 | Ort | Funktion |
 |---|---|
@@ -176,7 +176,7 @@ cd client
 npm run dev
 ```
 
-Danach http://localhost:5173 öffnen und mit einem Demokonto anmelden. Die Seite **Systemstatus** zeigt, ob API und Atlas tatsächlich verbunden sind. Sie ist auch ohne Anmeldung erreichbar.
+Danach http://localhost:5173 öffnen und mit einem Beispielkonto anmelden. Die Seite **Systemstatus** zeigt, ob API und Atlas tatsächlich verbunden sind. Sie ist auch ohne Anmeldung erreichbar.
 
 Falls PowerShell `npm` blockiert, stattdessen `npm.cmd` verwenden.
 
@@ -190,7 +190,7 @@ npm test
 | Befehl | Umfang |
 |---|---|
 | `npm run test:unit` | Prüfungen ohne Datenbank, einschließlich KI-Regeln, PDF-Bericht und Logodateien |
-| `npm run test:db` | Anmeldung, alle Rollen und Berechtigungen, Benutzer, Einstellungen, Boote, Prüfungen, Mängel, Übersicht und Demodaten auf Atlas (etwa zwei Minuten) |
+| `npm run test:db` | Anmeldung, alle Rollen und Berechtigungen, Benutzer, Einstellungen, Boote, Prüfungen, Mängel, Übersicht und Beispieldaten auf Atlas (etwa zwei Minuten) |
 | `npm test` | Beides nacheinander |
 
 Die Testdateien laufen gleichzeitig, jede mit eigenen Sammlungen (`worker1_...` usw.).
@@ -227,7 +227,7 @@ server/src/middleware   Anmeldung, Eingabeprüfung, Anfragelimits, Fehlerbehandl
 server/src/services     Fachregeln, Sichtbarkeit je Rolle, PDF-Bericht und Änderungsprotokoll
 server/src/services/ai  KI-Anbieter und Sicherheitsprüfungen
 server/src/validators   Prüfung der Anfragen
-server/src/seed         Fiktive Demodaten
+server/src/seed         Fiktive Beispieldaten
 server/tests            Automatische Tests des Servers
 client/tests            Automatische Tests der Oberfläche
 ```

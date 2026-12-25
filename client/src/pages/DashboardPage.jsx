@@ -1,7 +1,7 @@
 import { CircleCheckBig, ClipboardList, Plus, Ship, TriangleAlert } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { fetchDashboard } from '../api/inspections.js';
 import CategoryChart from '../components/dashboard/CategoryChart.jsx';
+import DonutChart from '../components/dashboard/DonutChart.jsx';
 import MonthlyChart from '../components/dashboard/MonthlyChart.jsx';
 import { AdminTiles, InspectorTiles } from '../components/dashboard/RoleTiles.jsx';
 import TechnicianDashboard from '../components/dashboard/TechnicianDashboard.jsx';
@@ -12,9 +12,8 @@ import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
 import Loading from '../components/ui/Loading.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
-import StatusBadge from '../components/ui/StatusBadge.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { STATUS_TONES } from '../utils/boatOptions.js';
+import { STATUS_COLORS, STATUS_TONES } from '../utils/boatOptions.js';
 import { label } from '../utils/labels.js';
 import { can } from '../utils/permissions.js';
 import { useLoad } from '../utils/useLoad.js';
@@ -37,11 +36,19 @@ function FleetDashboard({ data: { totals, inspectionsByMonth, problemsByCategory
         <StatTile label="Wartungsmängel" value={totals.problems} hint={`Nicht behoben, ${totals.problemsResolved} behoben`} icon={TriangleAlert} to="/problems" />
       </div>
       {users && <AdminTiles users={users} unassignedProblems={unassignedProblems} />}
-      <div className="mt-5 grid gap-5 md:grid-cols-2">
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Card>
           <h2 className="font-semibold">Abgeschlossene Prüfungen</h2>
           <p className="text-xs text-navy-600">Nach Prüfdatum, letzte sechs Monate</p>
           <MonthlyChart months={inspectionsByMonth} />
+        </Card>
+        <Card>
+          <h2 className="font-semibold">Status der Boote</h2>
+          <p className="text-xs text-navy-600">Anteile an allen erfassten Booten</p>
+          <DonutChart
+            unit={totals.boats === 1 ? 'Boot' : 'Boote'}
+            rows={boatsByStatus.map(({ name, count }) => ({ key: name, label: label(name), count, color: STATUS_COLORS[name], tone: STATUS_TONES[name], to: `/boats?status=${encodeURIComponent(name)}` }))}
+          />
         </Card>
         <Card>
           <h2 className="font-semibold">Wartungsmängel nach Kategorie</h2>
@@ -51,19 +58,6 @@ function FleetDashboard({ data: { totals, inspectionsByMonth, problemsByCategory
         <Card>
           <h2 className="font-semibold">Letzte Aktivitäten</h2>
           <RecentInspections inspections={recent} />
-        </Card>
-        <Card>
-          <h2 className="font-semibold">Status der Boote</h2>
-          <ul className="mt-3 divide-y divide-navy-100">
-            {boatsByStatus.map(({ name, count }) => (
-              <li key={name}>
-                <Link to={`/boats?status=${encodeURIComponent(name)}`} className="flex items-center justify-between py-3 hover:bg-navy-50">
-                  <StatusBadge tone={STATUS_TONES[name]}>{label(name)}</StatusBadge>
-                  <span className="font-semibold tabular-nums">{count}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </Card>
       </div>
     </>

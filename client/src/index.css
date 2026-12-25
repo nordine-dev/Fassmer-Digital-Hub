@@ -12,6 +12,9 @@
   --color-navy-800: #1b2b58;
   --color-navy-900: #101e44;
   --color-accent: #5bc5f1;
+  /* Chart series, checked for colour blindness and contrast on white. */
+  --color-chart-1: #1f4e9e;
+  --color-chart-2: #2f9bd3;
   --radius-md: 0;
   --radius-lg: 0;
   --radius-xl: 0;
@@ -24,4 +27,22 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-sky-500;
   }
+}
+
+/* Bars grow once when the dashboard opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .chart-grow-y {
+    transform-origin: bottom;
+    animation: chart-grow-y 500ms ease-out;
+  }
+  .chart-grow-x {
+    transform-origin: left;
+    animation: chart-grow-x 500ms ease-out;
+  }
+}
+@keyframes chart-grow-y {
+  from { transform: scaleY(0); }
+}
+@keyframes chart-grow-x {
+  from { transform: scaleX(0); }
 }

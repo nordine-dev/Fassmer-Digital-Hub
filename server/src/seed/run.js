@@ -16,9 +16,9 @@ export async function runSeed(task) {
     if (!env.MONGODB_URI) throw new Error('Tragen Sie zuerst MONGODB_URI in server/.env ein');
     if (!(await connectDatabase(env.MONGODB_URI))) throw new Error(getDatabaseError());
     const added = Object.entries(await task(env)).map(([name, count]) => `${count} ${NAMES[name]}`);
-    console.log(`Demodaten in ${mongoose.connection.db.databaseName} angelegt: ${added.join(', ')}`);
+    console.log(`Beispieldaten in ${mongoose.connection.db.databaseName} angelegt: ${added.join(', ')}`);
   } catch (error) {
-    console.error(`Anlegen der Demodaten abgebrochen. ${redact(error.message)}`);
+    console.error(`Anlegen der Beispieldaten abgebrochen. ${redact(error.message)}`);
     process.exitCode = 1;
   } finally {
     await disconnectDatabase();

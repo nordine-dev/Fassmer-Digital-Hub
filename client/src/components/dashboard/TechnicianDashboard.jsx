@@ -1,8 +1,8 @@
-import { SEVERITY_TONES } from '../../utils/issueOptions.js';
+import { SEVERITY_COLORS, SEVERITY_TONES } from '../../utils/issueOptions.js';
 import { label } from '../../utils/labels.js';
 import IssueTable from '../issues/IssueTable.jsx';
 import Card from '../ui/Card.jsx';
-import StatusBadge from '../ui/StatusBadge.jsx';
+import DonutChart from './DonutChart.jsx';
 import { TechnicianTiles } from './RoleTiles.jsx';
 
 /** Only the technician's own assignments. */
@@ -17,14 +17,11 @@ export default function TechnicianDashboard({ data: { issuesByStatus, issuesBySe
         </Card>
         <Card>
           <h2 className="font-semibold">Nach Schweregrad</h2>
-          <ul className="mt-3 divide-y divide-navy-100">
-            {issuesBySeverity.toReversed().map(({ name, count }) => (
-              <li key={name} className="flex items-center justify-between py-3">
-                <StatusBadge tone={SEVERITY_TONES[name]}>{label(name)}</StatusBadge>
-                <span className="font-semibold tabular-nums">{count}</span>
-              </li>
-            ))}
-          </ul>
+          <p className="text-xs text-navy-600">Noch nicht behoben</p>
+          <DonutChart
+            unit="Mängel"
+            rows={issuesBySeverity.toReversed().map(({ name, count }) => ({ key: name, label: label(name), count, color: SEVERITY_COLORS[name], tone: SEVERITY_TONES[name] }))}
+          />
         </Card>
       </div>
     </>
