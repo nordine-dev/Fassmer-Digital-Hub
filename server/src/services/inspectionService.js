@@ -2,6 +2,7 @@ import { createChecklist } from '../config/checklistTemplate.js';
 import mongoose from '../config/mongoose.js';
 import { Boat, Inspection, MaintenanceIssue } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
+import { boatScope, inspectionScope } from './accessService.js';
 
 export const snapshotBoat = ({ name, identificationNumber, type, manufacturer, yearOfManufacture }) => ({
   name, identificationNumber, type, manufacturer, yearOfManufacture,
@@ -20,8 +21,8 @@ export const buildIssues = (inspection) =>
       severity: item.severity,
     }));
 
-export async function listInspections({ boat, status, outcome, page, limit }) {
-  const filter = { ...(boat && { boat }), ...(status && { status }), ...(outcome && { outcome }) };
+export async function listInspections({ boat, status, outcome, page, limit }, user) {
+  const filter = { ...(await inspectionScope(user)), ...(boat && { boat }), ...(status && { status }), ...(outcome && { outcome }) };
   const [inspections, total] = await Promise.all([
     Inspection.find(filter).select('-checklist -generalNotes').sort({ inspectionDate: -1, _id: -1 }).skip((page - 1) * limit).limit(limit),
     Inspection.countDocuments(filter),
@@ -29,15 +30,15 @@ export async function listInspections({ boat, status, outcome, page, limit }) {
   return { inspections, total, page, pages: Math.max(1, Math.ceil(total / limit)) };
 }
 
-export async function getInspection(id, session = null) {
-  const inspection = await Inspection.findById(id).session(session);
+export async function getInspection(id, user, session = null) {
+  const inspection = await Inspection.findOne({ _id: id, ...(await inspectionScope(user)) }).session(session);
   if (!inspection) throw new AppError(404, 'Prüfung nicht gefunden');
   return inspection;
 }
 
 /** Loads an inspection for changing it: it must be open, and belong to the user unless they are an admin. */
 async function getEditable(id, user, session) {
-  const inspection = await getInspection(id, session);
+  const inspection = await getInspection(id, user, session);
   if (user.role !== 'admin' && !inspection.inspector.equals(user._id)) {
     throw new AppError(403, 'Nur die Person, die diese Prüfung begonnen hat, oder die Administration kann sie ändern');
   }
@@ -46,7 +47,7 @@ async function getEditable(id, user, session) {
 }
 
 export async function startInspection({ boatId, inspectionDate }, user) {
-  const boat = await Boat.findById(boatId);
+  const boat = await Boat.findOne({ _id: boatId, ...boatScope(user) });
   if (!boat) throw new AppError(404, 'Boot nicht gefunden');
   if (boat.status === 'Retired') throw new AppError(409, 'Ausgemusterte Boote können nicht geprüft werden');
   try {

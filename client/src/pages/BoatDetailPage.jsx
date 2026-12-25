@@ -2,6 +2,7 @@ import { ClipboardCheck, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { deleteBoat } from '../api/boats.js';
+import BoatAssignment from '../components/boats/BoatAssignment.jsx';
 import BoatPhoto from '../components/boats/BoatPhoto.jsx';
 import BoatInspections from '../components/inspections/BoatInspections.jsx';
 import BoatIssues from '../components/issues/BoatIssues.jsx';
@@ -86,6 +87,7 @@ export default function BoatDetailPage() {
               ))}
             </dl>
           </Card>
+          {isAdmin && <BoatAssignment boat={boat} />}
           <BoatInspections boatId={id} />
           <BoatIssues boatId={id} />
           <ConfirmDialog {...dialog} title={`${boat.name} löschen?`} confirmLabel="Boot löschen" onConfirm={confirmDelete} onCancel={() => setDialog({ open: false, busy: false, error: '' })}>

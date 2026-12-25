@@ -33,6 +33,8 @@ const issueSchema = new mongoose.Schema(
     boat: { type: ObjectId, ref: 'Boat', required: true, index: true },
     inspection: { type: ObjectId, ref: 'Inspection', default: null, index: true },
     reportedBy: { type: ObjectId, ref: 'User', required: true },
+    // The technician who works on it.
+    assignedTo: { type: ObjectId, ref: 'User', default: null, index: true },
     category: { type: String, required: true, enum: ISSUE_CATEGORIES },
     description: { type: String, required: true, trim: true, minlength: 5, maxlength: 2000 },
     severity: { type: String, enum: ISSUE_SEVERITIES, default: 'Medium' },

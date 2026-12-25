@@ -13,7 +13,8 @@ Dies ist ein unabhängiges Demoprojekt und kein offizielles Fassmer-Produkt.
 | 4 | Registrierung, Anmeldung und Bootsverwaltung | Fertig |
 | 5 | Bootsprüfungen, Prüfhistorie, Übersicht und responsive Darstellung | Fertig |
 | 6 | KI-Assistent im Demomodus, Behebung von Wartungsmängeln | Fertig |
-| 7 bis 8 | PDF-Berichte (auf Deutsch), Abschlusstest | Noch nicht umgesetzt |
+| 7 | PDF-Prüfberichte, Benutzerverwaltung, Rollen, Einstellungen und Änderungsprotokoll | Fertig |
+| 8 | Abschlusstest | Noch nicht umgesetzt |
 
 ## Voraussetzungen
 
@@ -69,24 +70,57 @@ Dies ist ein unabhängiges Demoprojekt und kein offizielles Fassmer-Produkt.
 
 | E-Mail-Adresse | Rolle | Passwort |
 |---|---|---|
-| admin@example.com | Administration | `SEED_ADMIN_PASSWORD` in `server/.env` |
+| admin@example.com | Administrator/-in | `SEED_ADMIN_PASSWORD` in `server/.env` |
 | inspector@example.com | Prüfer/-in | `SEED_INSPECTOR_PASSWORD` in `server/.env` |
 
 Eine spätere Änderung dieser Variablen ändert die Passwörter bestehender Konten nicht.
 
-| Aktion | Prüfer/-in | Administration |
-|---|---|---|
-| Boote ansehen, suchen, anlegen und bearbeiten | Ja | Ja |
-| Boote ohne Prüfungen und Mängel löschen | Nein | Ja |
-| Alle Prüfungen und die Übersicht ansehen | Ja | Ja |
-| Prüfung beginnen | Ja | Ja |
-| Laufende Prüfung ändern, abschließen oder verwerfen | Nur eigene | Ja |
-| Abgeschlossene Prüfung ändern | Nein | Nein |
-| Alle Mängel ansehen und den KI-Assistenten nutzen | Ja | Ja |
-| Mangel als behoben markieren oder KI-Empfehlung dazu anfordern | Nur selbst gemeldete | Ja |
-| Behobenen Mangel wieder öffnen | Nein | Ja |
+## Rollen und Berechtigungen
 
-Neue Registrierungen erhalten immer die Rolle Prüfer/-in. Über die Anwendung lassen sich keine Administrationsrechte vergeben.
+| Aktion | Prüfer/-in | Techniker/-in | Administrator/-in |
+|---|---|---|---|
+| Boote ansehen, suchen, anlegen und bearbeiten | Ja, siehe Zuweisung | Nein | Ja |
+| Boote ohne Prüfungen und Mängel löschen, Prüfer zuweisen | Nein | Nein | Ja |
+| Prüfungen ansehen, PDF-Bericht herunterladen | Ja, siehe Zuweisung | Nein | Ja |
+| Übersicht ansehen | Eigene Arbeit und sichtbare Boote | Eigene Aufträge | Alles, mit Benutzerzahlen |
+| Prüfung beginnen | Ja | Nein | Ja |
+| Laufende Prüfung ändern, abschließen oder verwerfen | Nur eigene | Nein | Ja |
+| Abgeschlossene Prüfung ändern | Nein | Nein | Nein |
+| Mängel ansehen | Ja, siehe Zuweisung | Nur zugewiesene | Ja |
+| KI-Assistenten nutzen | Ja | Nein | Ja |
+| Mangel bearbeiten: Notiz, Bearbeitung beginnen, als behoben markieren | Nur selbst gemeldete | Nur zugewiesene | Ja |
+| Techniker zuweisen, behobenen Mangel wieder öffnen | Nein | Nein | Ja |
+| Eigenes Profil und Passwort ändern | Ja | Ja | Ja |
+| Benutzer, Rollen, Systemeinstellungen, Änderungsprotokoll | Nein | Nein | Ja |
+
+**Zuweisung von Booten:** Ein Boot ohne Zuweisung sehen alle Prüfer. Sobald jemand zugewiesen ist, sehen es nur noch diese Personen und die Administration. Das gilt auch für Prüfungen und Mängel des Bootes. Eigene Prüfungen und selbst gemeldete Mängel bleiben immer sichtbar.
+
+Die Regeln stehen an drei Stellen: je Adresse in `server/src/routes/index.js`, je Datensatz in `server/src/services/accessService.js` und für die Anzeige in `client/src/utils/permissions.js`. Entscheidend ist immer der Server.
+
+Neue Registrierungen erhalten immer die Rolle Prüfer/-in. Administrationsrechte kann nur ein Administrator vergeben, und niemand kann die eigene Rolle ändern.
+
+## Benutzerverwaltung
+
+- **Anlegen und Passwort zurücksetzen:** Die Anwendung erzeugt ein temporäres Passwort und zeigt es genau einmal an. Es muss bei der nächsten Anmeldung geändert werden. E-Mails werden nicht verschickt.
+- **Deaktivieren:** Das Konto wird sofort überall abgemeldet. Konten werden nicht gelöscht, damit alle Datensätze ihren Verfasser behalten.
+- **Schutz vor Aussperren:** Administratoren können ihre eigene Rolle und ihren eigenen Status nicht ändern. Es bleibt immer mindestens ein aktiver Administrator.
+- **Änderungsprotokoll:** Änderungen an Benutzern, Rollen und Einstellungen werden mit Person und Zeitpunkt gespeichert. Passwörter erscheinen dort nie.
+
+## Einstellungen
+
+| Bereich | Inhalt | Zugriff |
+|---|---|---|
+| Mein Profil | Name, Position, Telefon | Alle |
+| Passwort und Sicherheit | Passwort ändern, andere Geräte abmelden | Alle |
+| Unternehmen | Firmendaten und Logo (PNG oder JPEG, höchstens 300 KB) | Administration |
+| Prüfberichte | Titel, Fußzeile, Logo, Bemerkungen, Unterschriftenfeld | Administration |
+| Allgemein und Sprache | Name der Anwendung, Einträge je Seite, Ansprechpartner, Sprache (nur Deutsch) | Administration |
+| Zugang | Registrierung öffnen oder schließen, Sitzungsdauer | Administration |
+| Änderungsprotokoll | Alle protokollierten Änderungen | Administration |
+
+Solange nichts gespeichert wurde, gelten die Vorgaben aus `server/src/models/Setting.js`. Bleibt die Sitzungsdauer leer, gilt `JWT_EXPIRES_IN` aus `server/.env`.
+
+Bestehende Daten müssen nicht umgestellt werden. Beim ersten Serverstart nach der Aktualisierung entstehen die Sammlungen `auditlogs` und `settings` sowie neue Indizes.
 
 ## Ablauf einer Prüfung
 
@@ -94,12 +128,17 @@ Neue Registrierungen erhalten immer die Rolle Prüfer/-in. Über die Anwendung l
 2. Die 19 Prüfpunkte mit „In Ordnung“, „Mangel“ oder „Nicht geprüft“ bewerten. Änderungen werden automatisch gespeichert.
 3. Prüfung abschließen. Jeder Mangel braucht eine Beschreibung, jeder nicht geprüfte Punkt eine Begründung.
 4. Danach ist das Protokoll gesperrt, und jeder Mangel wird als Wartungsmangel gespeichert.
+5. Den Prüfbericht über **PDF herunterladen** auf der Seite der Prüfung speichern.
 
 Die Checkliste in `server/src/config/checklistTemplate.js` ist ein allgemeines Beispiel und keine offizielle Prüfanweisung. Eine abgeschlossene Prüfung gibt die erfassten Ergebnisse wieder. Sie bestätigt nicht, dass ein Boot sicher betrieben werden kann.
 
 ## Behebung von Mängeln
 
-Unter **Wartungsmängel** einen Mangel öffnen und eintragen, was durchgeführt wurde. Gespeichert werden Vermerk, Datum und Person.
+1. Die Administration weist den Mangel auf seiner Seite einem Techniker zu.
+2. Der Techniker trägt einen Vermerk ein und beginnt die Bearbeitung. Weitere Notizen sind jederzeit möglich.
+3. Mit dem Vermerk zur Behebung wird der Mangel als behoben markiert.
+
+Wer einen Mangel gemeldet hat, kann ihn auch ohne Techniker bearbeiten. Gespeichert werden jeweils Vermerk, Datum und Person.
 
 Der Verlauf bleibt vollständig erhalten. Öffnet die Administration einen Mangel wieder, bleibt der frühere Behebungsvermerk sichtbar.
 
@@ -150,20 +189,23 @@ npm test
 
 | Befehl | Umfang |
 |---|---|
-| `npm run test:unit` | Prüfungen ohne Datenbank, einschließlich der KI-Regeln |
-| `npm run test:db` | Anmeldung, Boote, Prüfungen, Mängel, Übersicht und Demodaten auf Atlas (etwa eine Minute) |
+| `npm run test:unit` | Prüfungen ohne Datenbank, einschließlich KI-Regeln, PDF-Bericht und Logodateien |
+| `npm run test:db` | Anmeldung, alle Rollen und Berechtigungen, Benutzer, Einstellungen, Boote, Prüfungen, Mängel, Übersicht und Demodaten auf Atlas (etwa zwei Minuten) |
 | `npm test` | Beides nacheinander |
 
 Die Testdateien laufen gleichzeitig, jede mit eigenen Sammlungen (`worker1_...` usw.).
 
 Die Datenbanktests verwenden ausschließlich `boat_inspection_test` und **leeren diese Datenbank** vor und nach jedem Lauf. Mit jeder anderen Datenbank verweigern sie den Start. Der Atlas-Benutzer braucht dort Lese- und Schreibrechte. Die Datenbanktests nicht zweimal gleichzeitig starten.
 
-Oberfläche bauen:
+Oberfläche testen (ohne Server und Datenbank) und bauen:
 
 ```
 cd client
+npm test
 npm run build
 ```
+
+Meldet Vitest unter Windows `failed to find the runner`, den Ordner mit großem Laufwerksbuchstaben öffnen (`C:` statt `c:`).
 
 ## Sprache
 
@@ -174,24 +216,27 @@ Die Oberfläche und alle Meldungen sind deutsch, Datumsangaben haben das Format 
 ```
 client/src/api          API-Aufrufe
 client/src/components   Wiederverwendbare Oberflächenbausteine
-client/src/context      Angemeldete Person
+client/src/context      Angemeldete Person und öffentliche Einstellungen
 client/src/pages        Eine Komponente je Seite
 client/src/utils        Formulare, Eingabeprüfung, Bezeichnungen und Formate
 server/src/config       Konfiguration, Datenbankverbindung und Checkliste
-server/src/models       User, Boat, Inspection, MaintenanceIssue
+server/src/models       User, Boat, Inspection, MaintenanceIssue, Setting, AuditLog
 server/src/controllers  Bearbeitung der Anfragen
 server/src/routes       Adressen der API
 server/src/middleware   Anmeldung, Eingabeprüfung, Anfragelimits, Fehlerbehandlung
-server/src/services     Fachregeln für Anmeldung, Boote, Prüfungen, Mängel und Übersicht
+server/src/services     Fachregeln, Sichtbarkeit je Rolle, PDF-Bericht und Änderungsprotokoll
 server/src/services/ai  KI-Anbieter und Sicherheitsprüfungen
 server/src/validators   Prüfung der Anfragen
 server/src/seed         Fiktive Demodaten
-server/tests            Automatische Tests
+server/tests            Automatische Tests des Servers
+client/tests            Automatische Tests der Oberfläche
 ```
 
 ## Sicherheit
 
 - Passwörter werden nur als bcrypt-Hash gespeichert.
+- Jede Berechtigung prüft der Server. Rolle und Status werden bei jeder Anfrage neu aus der Datenbank gelesen.
+- Ein neues Passwort, ein Zurücksetzen oder eine Deaktivierung beendet alle früheren Sitzungen.
 - Nach 10 fehlgeschlagenen Anmeldungen ist eine Adresse bis zu 15 Minuten gesperrt. Ein Neustart des Servers hebt die Sperre auf.
 - Das Anmeldetoken liegt im localStorage. Für einen Prototyp ist das vertretbar, im Produktivbetrieb sind httpOnly-Cookies vorzuziehen.
 - Zugangsdaten gehören ausschließlich in `server/.env`. Git ignoriert diese Datei.

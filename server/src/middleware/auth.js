@@ -2,12 +2,17 @@ import { User } from '../models/User.js';
 import { verifyToken } from '../services/authService.js';
 import { AppError } from '../utils/AppError.js';
 
-/** Requires a valid token. The user is reloaded so role changes apply immediately. */
-export const requireAuth = (env) => async (req, _res, next) => {
+/**
+ * Requires a valid token of an active account. The user is reloaded, so role changes,
+ * deactivation and password resets apply immediately.
+ * @param {{ allowTemporaryPassword?: boolean }} options lets accounts with a temporary password through
+ */
+export const requireAuth = (env, { allowTemporaryPassword = false } = {}) => async (req, _res, next) => {
   const [scheme, token] = (req.headers.authorization ?? '').split(' ');
-  const userId = scheme === 'Bearer' && token ? verifyToken(token, env) : null;
-  const user = userId && (await User.findById(userId));
-  if (!user) throw new AppError(401, 'Bitte melden Sie sich an');
+  const claims = scheme === 'Bearer' && token ? verifyToken(token, env) : null;
+  const user = claims && (await User.findById(claims.userId));
+  if (!user?.active || user.tokenVersion !== claims.version) throw new AppError(401, 'Bitte melden Sie sich an');
+  if (user.mustChangePassword && !allowTemporaryPassword) throw new AppError(403, 'Bitte ändern Sie zuerst Ihr temporäres Passwort');
   req.user = user;
   next();
 };

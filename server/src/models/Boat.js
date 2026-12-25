@@ -24,6 +24,8 @@ const boatSchema = new mongoose.Schema(
       },
     },
     status: { type: String, enum: BOAT_STATUSES, default: 'In service', index: true },
+    // While empty, every inspector sees the boat. Otherwise only these inspectors and admins do.
+    assignedInspectors: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: [] },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   },
   { timestamps: true },

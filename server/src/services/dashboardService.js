@@ -1,5 +1,6 @@
-import { Boat, Inspection, MaintenanceIssue } from '../models/index.js';
-import { BOAT_STATUSES, ISSUE_CATEGORIES } from '../models/constants.js';
+import { Boat, Inspection, MaintenanceIssue, User } from '../models/index.js';
+import { BOAT_STATUSES, ISSUE_CATEGORIES, ISSUE_SEVERITIES, ISSUE_STATUSES, USER_ROLES } from '../models/constants.js';
+import { boatScope, inspectionScope, issueScope } from './accessService.js';
 
 const MONTHS = 6;
 const countBy = (field) => ({ $group: { _id: field, count: { $sum: 1 } } });
@@ -17,16 +18,55 @@ export function recentMonths(now = new Date()) {
   );
 }
 
-export async function getDashboardData() {
+const UNRESOLVED = { status: { $ne: 'Resolved' } };
+
+/** Every role gets its own figures. "role" tells the client which view to show. */
+export async function getDashboardFor(user) {
+  if (user.role === 'technician') return { role: user.role, ...(await getTechnicianData(user)) };
+  const [data, extra] = await Promise.all([getFleetData(user), user.role === 'admin' ? getAdminData() : getInspectorData(user)]);
+  return { role: user.role, ...data, ...extra };
+}
+
+async function getTechnicianData(user) {
+  const mine = { assignedTo: user._id };
+  const [statusRows, severityRows, issues] = await Promise.all([
+    MaintenanceIssue.aggregate([{ $match: mine }, countBy('$status')]),
+    MaintenanceIssue.aggregate([{ $match: { ...mine, ...UNRESOLVED } }, countBy('$severity')]),
+    MaintenanceIssue.find({ ...mine, ...UNRESOLVED }).select('boat description severity status createdAt').populate('boat', 'name').sort({ createdAt: 1 }).limit(6),
+  ]);
+  return { issuesByStatus: fill(ISSUE_STATUSES, statusRows), issuesBySeverity: fill(ISSUE_SEVERITIES, severityRows), issues };
+}
+
+async function getAdminData() {
+  const [roleRows, inactive, unassigned] = await Promise.all([
+    User.aggregate([{ $match: { active: { $ne: false } } }, countBy('$role')]),
+    User.countDocuments({ active: false }),
+    MaintenanceIssue.countDocuments({ ...UNRESOLVED, assignedTo: null }),
+  ]);
+  return { users: { byRole: fill(USER_ROLES, roleRows), inactive }, unassignedProblems: unassigned };
+}
+
+async function getInspectorData(user) {
+  const [inProgress, completed, problems] = await Promise.all([
+    Inspection.countDocuments({ inspector: user._id, status: 'In progress' }),
+    Inspection.countDocuments({ inspector: user._id, status: 'Completed' }),
+    MaintenanceIssue.countDocuments({ reportedBy: user._id, ...UNRESOLVED }),
+  ]);
+  return { mine: { inProgress, completed, problems } };
+}
+
+/** Boats, inspections and problems the user may see. */
+async function getFleetData(user) {
   const months = recentMonths();
-  const unresolved = { status: { $ne: 'Resolved' } };
+  const boats = boatScope(user);
+  const [inspections, issues] = await Promise.all([inspectionScope(user), issueScope(user)]);
   const [boatRows, completed, inProgress, issueRows, monthRows, inspectedBoats, recent, problemsResolved] = await Promise.all([
-    Boat.aggregate([countBy('$status')]),
-    Inspection.countDocuments({ status: 'Completed' }),
-    Inspection.countDocuments({ status: 'In progress' }),
-    MaintenanceIssue.aggregate([{ $match: unresolved }, countBy('$category')]),
+    Boat.aggregate([{ $match: boats }, countBy('$status')]),
+    Inspection.countDocuments({ ...inspections, status: 'Completed' }),
+    Inspection.countDocuments({ ...inspections, status: 'In progress' }),
+    MaintenanceIssue.aggregate([{ $match: { ...issues, ...UNRESOLVED } }, countBy('$category')]),
     Inspection.aggregate([
-      { $match: { status: 'Completed', inspectionDate: { $gte: new Date(`${months[0]}-01`) } } },
+      { $match: { ...inspections, status: 'Completed', inspectionDate: { $gte: new Date(`${months[0]}-01`) } } },
       {
         $group: {
           _id: { $dateToString: { format: '%Y-%m', date: '$inspectionDate' } },
@@ -36,10 +76,10 @@ export async function getDashboardData() {
       },
     ]),
     Inspection.distinct('boat', { status: 'Completed' }),
-    Inspection.find().select('-checklist -generalNotes').sort({ updatedAt: -1 }).limit(6),
-    MaintenanceIssue.countDocuments({ status: 'Resolved' }),
+    Inspection.find(inspections).select('-checklist -generalNotes').sort({ updatedAt: -1 }).limit(6),
+    MaintenanceIssue.countDocuments({ ...issues, status: 'Resolved' }),
   ]);
-  const neverInspected = await Boat.countDocuments({ status: { $ne: 'Retired' }, _id: { $nin: inspectedBoats } });
+  const neverInspected = await Boat.countDocuments({ ...boats, status: { $ne: 'Retired' }, _id: { $nin: inspectedBoats } });
 
   const boatsByStatus = fill(BOAT_STATUSES, boatRows);
   const problemsByCategory = fill(ISSUE_CATEGORIES, issueRows);

@@ -16,12 +16,25 @@ const userSchema = new mongoose.Schema(
     // Excluded from queries by default; login must request it explicitly.
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: USER_ROLES, default: 'inspector' },
+    phone: { type: String, trim: true, maxlength: 40, default: '' },
+    jobTitle: { type: String, trim: true, maxlength: 80, default: '' },
+    // Accounts are deactivated, never deleted, so records keep their author.
+    active: { type: Boolean, default: true },
+    // Set with a temporary password: only the password can be changed until then.
+    mustChangePassword: { type: Boolean, default: false },
+    lastLoginAt: { type: Date, default: null },
+    // Part of every token. Raising it ends all earlier sessions.
+    tokenVersion: { type: Number, default: 0 },
+    // Written by every user management action, so two admins cannot demote each other at once.
+    adminActionAt: { type: Date, select: false },
   },
   {
     timestamps: true,
     toJSON: {
       transform: (_doc, json) => {
         delete json.passwordHash;
+        delete json.tokenVersion;
+        delete json.adminActionAt;
         delete json.__v;
         return json;
       },

@@ -9,11 +9,14 @@ export const issueNotesSchema = z.object({
   notes: z.string('Geben Sie einen Vermerk ein').trim().min(5, 'Geben Sie mindestens 5 Zeichen ein').max(2000, 'Verwenden Sie höchstens 2000 Zeichen'),
 });
 
+export const issueAssignmentSchema = z.object({ technicianId: objectId('Wählen Sie einen Techniker').nullable() });
+
 export const issueListSchema = z.object({
   status: z.enum(ISSUE_STATUSES).optional(),
   severity: z.enum(ISSUE_SEVERITIES).optional(),
   category: z.enum(ISSUE_CATEGORIES).optional(),
   boat: objectId('Ungültige Boots-ID').optional(),
+  assigned: z.enum(['none']).optional(),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });

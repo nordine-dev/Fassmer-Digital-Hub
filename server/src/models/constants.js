@@ -1,5 +1,5 @@
 // Shared vocabularies, so models and request validators cannot drift apart.
-export const USER_ROLES = ['inspector', 'admin'];
+export const USER_ROLES = ['inspector', 'technician', 'admin'];
 
 export const BOAT_TYPES = ['Enclosed lifeboat', 'Free-fall lifeboat', 'Open lifeboat', 'Rescue boat', 'Fast rescue boat', 'Tender'];
 export const BOAT_STATUSES = ['In service', 'Under maintenance', 'Out of service', 'Retired'];
@@ -20,4 +20,12 @@ export const INSPECTION_OUTCOMES = ['Incomplete', 'No problems reported', 'Probl
 export const ISSUE_CATEGORIES = [...CATEGORIES, 'Other'];
 export const ISSUE_SEVERITIES = ['Low', 'Medium', 'High', 'Critical'];
 export const ISSUE_STATUSES = ['Open', 'In progress', 'Resolved'];
-export const ISSUE_EVENTS = ['Resolved', 'Reopened'];
+export const ISSUE_EVENTS = ['Resolved', 'Reopened', 'Assigned', 'Unassigned', 'Started', 'Note'];
+
+export const AUDIT_ACTIONS = [
+  'user.registered', 'user.created', 'user.updated', 'user.roleChanged', 'user.activated', 'user.deactivated',
+  'user.passwordReset', 'user.passwordChanged', 'user.sessionsEnded', 'settings.updated',
+];
+
+export const LANGUAGES = ['de'];
+export const PAGE_SIZES = [10, 25, 50];

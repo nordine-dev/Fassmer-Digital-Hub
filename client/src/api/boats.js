@@ -4,6 +4,7 @@ export const listBoats = async (params, signal) => (await api.get('/boats', { pa
 export const getBoat = async (id, signal) => (await api.get(`/boats/${id}`, { signal })).data.boat;
 export const createBoat = async (boat) => (await api.post('/boats', boat)).data.boat;
 export const updateBoat = async (id, boat) => (await api.put(`/boats/${id}`, boat)).data.boat;
+export const assignInspectors = async (id, inspectorIds) => (await api.put(`/boats/${id}/inspectors`, { inspectorIds })).data.boat;
 export const deleteBoat = (id) => api.delete(`/boats/${id}`);
 
 /** Every boat, page by page, for selection lists. */

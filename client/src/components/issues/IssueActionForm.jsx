@@ -5,7 +5,7 @@ import Field from '../ui/Field.jsx';
 
 const validate = ({ notes }) => (notes.trim().length < 5 ? { notes: 'Geben Sie mindestens 5 Zeichen ein' } : {});
 
-/** Notes plus one button, used for resolving and for reopening. */
+/** Notes plus one button, used for reopening. */
 export default function IssueActionForm({ label, hint, submitLabel, variant, onSubmit }) {
   const form = useForm({ notes: '' }, validate, ({ notes }) => onSubmit(notes));
   return (

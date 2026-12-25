@@ -1,12 +1,14 @@
 import { MaintenanceIssue } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
+import { issueScope } from './accessService.js';
+import { requireAssignable } from './userService.js';
 
 const UNRESOLVED = { status: { $ne: 'Resolved' } };
 const SUMMARY_LIMIT = 200;
-const withNames = (query) => query.populate('boat', 'name identificationNumber').populate('reportedBy', 'name');
+const withNames = (query) => query.populate('boat', 'name identificationNumber').populate('reportedBy assignedTo', 'name');
 
-export async function listIssues({ status, severity, category, boat, page, limit }) {
-  const filter = { ...(status && { status }), ...(severity && { severity }), ...(category && { category }), ...(boat && { boat }) };
+export async function listIssues({ status, severity, category, boat, assigned, page, limit }, user) {
+  const filter = { ...(assigned === 'none' && { assignedTo: null }), ...(await issueScope(user)), ...(status && { status }), ...(severity && { severity }), ...(category && { category }), ...(boat && { boat }) };
   const [issues, total] = await Promise.all([
     withNames(MaintenanceIssue.find(filter)).select('-aiSuggestion').sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit),
     MaintenanceIssue.countDocuments(filter),
@@ -14,17 +16,23 @@ export async function listIssues({ status, severity, category, boat, page, limit
   return { issues, total, page, pages: Math.max(1, Math.ceil(total / limit)) };
 }
 
-export async function getIssue(id) {
-  const issue = await withNames(MaintenanceIssue.findById(id));
+export async function getIssue(id, user) {
+  const issue = await withNames(MaintenanceIssue.findOne({ _id: id, ...(await issueScope(user)) }));
   if (!issue) throw new AppError(404, 'Mangel nicht gefunden');
   return issue;
 }
 
-/** Admins, and the inspector who reported the problem, may work on it. */
+/** Admins, the inspector who reported the problem and the assigned technician may work on it. */
+function canManage(issue, user) {
+  if (user.role === 'admin') return true;
+  const owner = user.role === 'technician' ? issue.assignedTo : issue.reportedBy;
+  return Boolean(owner?._id.equals(user._id));
+}
+
 async function getManageable(id, user) {
-  const issue = await getIssue(id);
-  if (user.role !== 'admin' && !issue.reportedBy?._id.equals(user._id)) {
-    throw new AppError(403, 'Nur die Person, die diesen Mangel gemeldet hat, oder die Administration kann dies tun');
+  const issue = await getIssue(id, user);
+  if (!canManage(issue, user)) {
+    throw new AppError(403, 'Nur die Person, die diesen Mangel gemeldet hat, der zugewiesene Techniker oder die Administration kann dies tun');
   }
   return issue;
 }
@@ -32,9 +40,39 @@ async function getManageable(id, user) {
 const addEvent = (issue, type, notes, user) =>
   issue.history.push({ type, notes, at: new Date(), by: user._id, byName: user.name });
 
-export async function resolveIssue(id, notes, user) {
+async function getUnresolved(id, user) {
   const issue = await getManageable(id, user);
   if (issue.status === 'Resolved') throw new AppError(409, 'Dieser Mangel ist bereits behoben');
+  return issue;
+}
+
+/** For admins only (enforced by the route). null removes the assignment. */
+export async function assignIssue(id, technicianId, user) {
+  const issue = await getUnresolved(id, user);
+  if ((issue.assignedTo?.id ?? null) === (technicianId?.toLowerCase() ?? null)) return issue;
+  const [technician = null] = technicianId ? await requireAssignable([technicianId], 'technician') : [];
+  issue.assignedTo = technician;
+  addEvent(issue, technician ? 'Assigned' : 'Unassigned', technician ? `Zugewiesen an ${technician.name}` : 'Zuweisung aufgehoben', user);
+  return issue.save();
+}
+
+/** Marks the repair as started. */
+export async function startRepair(id, notes, user) {
+  const issue = await getUnresolved(id, user);
+  if (issue.status === 'In progress') throw new AppError(409, 'Dieser Mangel ist bereits in Bearbeitung');
+  issue.status = 'In progress';
+  addEvent(issue, 'Started', notes, user);
+  return issue.save();
+}
+
+export async function addNote(id, notes, user) {
+  const issue = await getUnresolved(id, user);
+  addEvent(issue, 'Note', notes, user);
+  return issue.save();
+}
+
+export async function resolveIssue(id, notes, user) {
+  const issue = await getUnresolved(id, user);
   issue.status = 'Resolved';
   addEvent(issue, 'Resolved', notes, user);
   return issue.save();
@@ -42,7 +80,7 @@ export async function resolveIssue(id, notes, user) {
 
 /** For admins only (enforced by the route). The earlier resolution stays in the history. */
 export async function reopenIssue(id, notes, user) {
-  const issue = await getIssue(id);
+  const issue = await getIssue(id, user);
   if (issue.status !== 'Resolved') throw new AppError(409, 'Nur behobene Mängel können wieder geöffnet werden');
   issue.status = 'Open';
   addEvent(issue, 'Reopened', notes, user);
@@ -51,8 +89,7 @@ export async function reopenIssue(id, notes, user) {
 
 /** Stores an AI suggestion with the problem. It never changes status or severity. */
 export async function suggestForIssue(id, user, ai) {
-  const issue = await getManageable(id, user);
-  if (issue.status === 'Resolved') throw new AppError(409, 'Dieser Mangel ist bereits behoben');
+  const issue = await getUnresolved(id, user);
   const analysis = await ai.analyze({ description: issue.description, category: issue.category });
   if (analysis.status === 'answered') {
     const { source, summary, checks, technicianRequired, technicianReason } = analysis;
@@ -62,8 +99,8 @@ export async function suggestForIssue(id, user, ai) {
   return { issue, analysis };
 }
 
-export async function summarizeOpenIssues({ boat }, ai) {
-  const filter = { ...UNRESOLVED, ...(boat && { boat }) };
+export async function summarizeOpenIssues({ boat }, user, ai) {
+  const filter = { ...(await issueScope(user)), ...UNRESOLVED, ...(boat && { boat }) };
   const [issues, total] = await Promise.all([
     MaintenanceIssue.find(filter).select('category severity boat').populate('boat', 'name').sort({ createdAt: -1 }).limit(SUMMARY_LIMIT).lean(),
     MaintenanceIssue.countDocuments(filter),

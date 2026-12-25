@@ -1,10 +1,11 @@
 import { Boat, Inspection, MaintenanceIssue } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
+import { escapeRegex } from '../utils/escapeRegex.js';
+import { boatScope } from './accessService.js';
+import { requireAssignable } from './userService.js';
 
-const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-export async function listBoats({ search, status, type, page, limit }) {
-  const filter = { ...(status && { status }), ...(type && { type }) };
+export async function listBoats({ search, status, type, page, limit }, user) {
+  const filter = { ...boatScope(user), ...(status && { status }), ...(type && { type }) };
   if (search) {
     const pattern = new RegExp(escapeRegex(search), 'i');
     filter.$or = [{ name: pattern }, { identificationNumber: pattern }, { manufacturer: pattern }];
@@ -16,23 +17,31 @@ export async function listBoats({ search, status, type, page, limit }) {
   return { boats, total, page, pages: Math.max(1, Math.ceil(total / limit)) };
 }
 
-export async function getBoat(id) {
-  const boat = await Boat.findById(id).populate('createdBy', 'name');
+export async function getBoat(id, user) {
+  const boat = await Boat.findOne({ _id: id, ...boatScope(user) }).populate('createdBy assignedInspectors', 'name');
   if (!boat) throw new AppError(404, 'Boot nicht gefunden');
   return boat;
 }
 
 export const createBoat = (data, user) => Boat.create({ ...data, createdBy: user._id });
 
-export async function updateBoat(id, data) {
-  const boat = await getBoat(id);
+export async function updateBoat(id, data, user) {
+  const boat = await getBoat(id, user);
   boat.set(data);
   return boat.save();
 }
 
+/** For admins only (enforced by the route). An empty list opens the boat to every inspector. */
+export async function assignInspectors(id, inspectorIds, user) {
+  const boat = await getBoat(id, user);
+  boat.assignedInspectors = await requireAssignable(inspectorIds, 'inspector');
+  await boat.save();
+  return getBoat(id, user);
+}
+
 /** Boats with history are kept, so inspection records never lose their boat. */
-export async function deleteBoat(id) {
-  const boat = await getBoat(id);
+export async function deleteBoat(id, user) {
+  const boat = await getBoat(id, user);
   const [inspection, issue] = await Promise.all([Inspection.exists({ boat: id }), MaintenanceIssue.exists({ boat: id })]);
   if (inspection || issue) {
     throw new AppError(409, 'Zu diesem Boot gibt es Prüfungen oder Wartungsmängel. Setzen Sie den Status stattdessen auf „Ausgemustert“.');

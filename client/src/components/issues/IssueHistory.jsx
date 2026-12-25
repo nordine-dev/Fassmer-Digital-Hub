@@ -2,7 +2,7 @@ import { formatDateTime } from '../../utils/format.js';
 import { describeIssue, label } from '../../utils/labels.js';
 import StatusBadge from '../ui/StatusBadge.jsx';
 
-const TONES = { Reported: 'danger', Resolved: 'success', Reopened: 'warning' };
+const TONES = { Reported: 'danger', Resolved: 'success', Reopened: 'warning', Started: 'warning' };
 
 /** Everything that happened to a problem, oldest first. */
 export default function IssueHistory({ issue }) {

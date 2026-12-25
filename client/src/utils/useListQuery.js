@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useSettings } from '../context/SettingsContext.jsx';
 import { readApiError } from './apiError.js';
 
 /** A filtered, paged list whose filters live in the address, so reload and back work. */
 export function useListQuery(fetchPage) {
+  const { pageSize } = useSettings().settings;
   const [params, setParams] = useSearchParams();
   const [state, setState] = useState({ data: null, error: '' });
   const [attempt, setAttempt] = useState(0);
@@ -14,7 +16,7 @@ export function useListQuery(fetchPage) {
     // The short delay avoids one request per keystroke while searching.
     const timer = setTimeout(async () => {
       try {
-        const data = await fetchPage(Object.fromEntries(new URLSearchParams(query)), controller.signal);
+        const data = await fetchPage({ limit: pageSize, ...Object.fromEntries(new URLSearchParams(query)) }, controller.signal);
         if (!controller.signal.aborted) setState({ data, error: '' });
       } catch (error) {
         if (!controller.signal.aborted) setState({ data: null, error: readApiError(error).message });
@@ -24,7 +26,7 @@ export function useListQuery(fetchPage) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [fetchPage, query, attempt]);
+  }, [fetchPage, query, pageSize, attempt]);
 
   const update = (name, value) =>
     setParams(

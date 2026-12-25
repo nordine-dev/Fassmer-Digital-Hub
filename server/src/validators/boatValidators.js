@@ -20,6 +20,8 @@ export const boatSchema = z.object({
 
 export const boatIdSchema = z.object({ id: z.string().regex(/^[a-f\d]{24}$/i, 'Ungültige Boots-ID') });
 
+export const boatAssignmentSchema = z.object({ inspectorIds: z.array(z.string().regex(/^[a-f\d]{24}$/i, 'Ungültige Benutzer-ID')).max(50) });
+
 export const boatListSchema = z.object({
   search: z.string().trim().max(100).optional(),
   status: z.enum(BOAT_STATUSES).optional(),

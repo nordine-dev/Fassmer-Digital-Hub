@@ -34,22 +34,26 @@ export function AuthProvider({ children }) {
     return unsubscribe;
   }, [logout, restoreSession]);
 
+  /** Signs in, or continues with a new token after a password change. */
+  const startSession = useCallback(({ user: signedIn, token }) => {
+    tokenStore.set(token);
+    setUser(signedIn);
+    setStatus('ready');
+  }, []);
+
   const value = useMemo(() => {
-    const startSession = ({ user: signedIn, token }) => {
-      tokenStore.set(token);
-      setUser(signedIn);
-      setStatus('ready');
-    };
     return {
       user,
       status,
       isAdmin: user?.role === 'admin',
       login: async (credentials) => startSession(await authApi.login(credentials)),
       register: async (details) => startSession(await authApi.register(details)),
+      startSession,
+      updateUser: setUser,
       logout,
       restoreSession,
     };
-  }, [user, status, logout, restoreSession]);
+  }, [user, status, startSession, logout, restoreSession]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

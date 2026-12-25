@@ -9,5 +9,7 @@ export const ISSUE_CATEGORIES = [
   'Other',
 ];
 
+export const ISSUE_STATUSES = ['Open', 'In progress', 'Resolved'];
+
 export const SEVERITY_TONES = { Low: 'neutral', Medium: 'warning', High: 'danger', Critical: 'danger' };
 export const ISSUE_STATUS_TONES = { Open: 'warning', 'In progress': 'neutral', Resolved: 'success' };

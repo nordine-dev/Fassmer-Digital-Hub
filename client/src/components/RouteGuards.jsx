@@ -1,5 +1,8 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import ForbiddenPage from '../pages/ForbiddenPage.jsx';
+import ForcedPasswordPage from '../pages/ForcedPasswordPage.jsx';
+import { can } from '../utils/permissions.js';
 import AppLayout from './layout/AppLayout.jsx';
 import PublicLayout from './layout/PublicLayout.jsx';
 import Alert from './ui/Alert.jsx';
@@ -22,7 +25,13 @@ export function RequireAuth() {
       </div>
     );
   }
+  if (user?.mustChangePassword) return <ForcedPasswordPage />;
   return user ? <AppLayout /> : <Navigate to="/login" replace state={{ from: location }} />;
+}
+
+/** Pages of an area that not every role may use. */
+export function RequireAccess({ area }) {
+  return can(useAuth().user, area) ? <Outlet /> : <ForbiddenPage />;
 }
 
 /** Sign-in pages: signed-in users go on to the page they originally wanted. */

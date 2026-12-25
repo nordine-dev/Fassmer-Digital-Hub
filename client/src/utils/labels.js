@@ -2,7 +2,8 @@
 const LABELS = {
   // Roles
   inspector: 'Prüfer/-in',
-  admin: 'Administration',
+  technician: 'Techniker/-in',
+  admin: 'Administrator/-in',
   // Boat types
   'Enclosed lifeboat': 'Geschlossenes Rettungsboot',
   'Free-fall lifeboat': 'Freifall-Rettungsboot',
@@ -43,6 +44,26 @@ const LABELS = {
   Reported: 'Gemeldet',
   Resolved: 'Behoben',
   Reopened: 'Wieder geöffnet',
+  Assigned: 'Zugewiesen',
+  Unassigned: 'Nicht mehr zugewiesen',
+  Started: 'Bearbeitung begonnen',
+  Note: 'Wartungsnotiz',
+  // Audit history
+  'user.registered': 'Konto registriert',
+  'user.created': 'Benutzer angelegt',
+  'user.updated': 'Benutzerdaten geändert',
+  'user.roleChanged': 'Rolle geändert',
+  'user.activated': 'Konto aktiviert',
+  'user.deactivated': 'Konto deaktiviert',
+  'user.passwordReset': 'Passwort zurückgesetzt',
+  'user.passwordChanged': 'Passwort geändert',
+  'user.sessionsEnded': 'Andere Sitzungen beendet',
+  'settings.updated': 'Einstellungen geändert',
+  // Languages and page sizes
+  de: 'Deutsch',
+  10: '10 Einträge',
+  25: '25 Einträge',
+  50: '50 Einträge',
 };
 
 const CHECK_LABELS = {

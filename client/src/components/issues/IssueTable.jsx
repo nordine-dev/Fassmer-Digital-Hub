@@ -9,10 +9,12 @@ const BOAT = { heading: 'Boot', render: (issue) => issue.boat?.name ?? 'Unbekann
 const REST = [
   { heading: 'Kategorie', render: (issue) => label(issue.category) },
   { heading: 'Schweregrad', render: (issue) => <StatusBadge tone={SEVERITY_TONES[issue.severity]}>{label(issue.severity)}</StatusBadge> },
+  { heading: 'Zuständig', render: (issue) => issue.assignedTo?.name ?? 'Nicht zugewiesen' },
   { heading: 'Gemeldet am', render: (issue) => formatDate(issue.createdAt), nowrap: true },
   { heading: 'Status', render: (issue) => <StatusBadge tone={ISSUE_STATUS_TONES[issue.status]}>{label(issue.status)}</StatusBadge>, badge: true },
 ];
 
-export default function IssueTable({ issues, showBoat = true }) {
-  return <DataList rows={issues} columns={showBoat ? [DESCRIPTION, BOAT, ...REST] : [DESCRIPTION, ...REST]} linkTo={(issue) => `/problems/${issue._id}`} />;
+export default function IssueTable({ issues, showBoat = true, showAssignee = true }) {
+  const rest = showAssignee ? REST : REST.filter((column) => column.heading !== 'Zuständig');
+  return <DataList rows={issues} columns={showBoat ? [DESCRIPTION, BOAT, ...rest] : [DESCRIPTION, ...rest]} linkTo={(issue) => `/problems/${issue._id}`} />;
 }

@@ -6,12 +6,40 @@ const checkEmail = (email) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ?
 export const validateLogin = ({ email, password }) =>
   compact({ email: checkEmail(email), password: password ? '' : 'Geben Sie Ihr Passwort ein' });
 
+const checkName = (name) => (name.trim().length < 2 ? 'Geben Sie einen Namen ein' : '');
+
+function checkNewPassword(password) {
+  if (password.length < 12) return 'Verwenden Sie mindestens 12 Zeichen';
+  return new TextEncoder().encode(password).length > 72 ? 'Verwenden Sie höchstens 72 Zeichen (Umlaute und Sonderzeichen können doppelt zählen)' : '';
+}
+
+export const validatePasswordChange = ({ currentPassword, newPassword, confirmPassword }) =>
+  compact({
+    currentPassword: currentPassword ? '' : 'Geben Sie Ihr aktuelles Passwort ein',
+    newPassword: checkNewPassword(newPassword),
+    confirmPassword: newPassword === confirmPassword ? '' : 'Die Passwörter stimmen nicht überein',
+  });
+
+export const validateProfile = ({ name }) => compact({ name: checkName(name) });
+export const validateUser = ({ name, email }) => compact({ name: checkName(name), email: checkEmail(email) });
+export const validateRole = ({ role }) => compact({ role: role ? '' : 'Wählen Sie eine Rolle' });
+export const validateNewUser = (values) => ({ ...validateUser(values), ...validateRole(values) });
+
+export const validateCompany = ({ email, website }) =>
+  compact({
+    email: email.trim() ? checkEmail(email) : '',
+    website: !website.trim() || /^https?:\/\/[^\s]+\.[^\s]+$/i.test(website.trim()) ? '' : 'Geben Sie eine Adresse ein, die mit https:// beginnt',
+  });
+export const validateReport = ({ title }) => compact({ title: title.trim() ? '' : 'Geben Sie einen Titel ein' });
+export const validateGeneral = ({ applicationName }) => compact({ applicationName: applicationName.trim() ? '' : 'Geben Sie einen Namen ein' });
+export const validateSecurity = ({ sessionHours }) =>
+  compact({ sessionHours: !sessionHours.trim() || (/^\d+$/.test(sessionHours.trim()) && Number(sessionHours) >= 1 && Number(sessionHours) <= 24) ? '' : 'Geben Sie ganze Stunden von 1 bis 24 ein' });
+
 export function validateRegistration({ name, email, password, confirmPassword }) {
-  const bytes = new TextEncoder().encode(password).length;
   return compact({
-    name: name.trim().length < 2 ? 'Geben Sie Ihren Namen ein' : '',
+    name: checkName(name),
     email: checkEmail(email),
-    password: password.length < 12 ? 'Verwenden Sie mindestens 12 Zeichen' : bytes > 72 ? 'Verwenden Sie höchstens 72 Zeichen (Umlaute und Sonderzeichen können doppelt zählen)' : '',
+    password: checkNewPassword(password),
     confirmPassword: password === confirmPassword ? '' : 'Die Passwörter stimmen nicht überein',
   });
 }

@@ -23,7 +23,9 @@ api.interceptors.request.use((config) => {
 /** Calls the handler when a signed-in request is refused, for example after the token expires. */
 export function onSessionExpired(handler) {
   const id = api.interceptors.response.use(undefined, (error) => {
-    if (error.response?.status === 401 && error.config?.headers?.Authorization) handler();
+    // A late answer to a replaced token must not end the current session.
+    const current = `Bearer ${tokenStore.get()}`;
+    if (error.response?.status === 401 && error.config?.headers?.Authorization === current) handler();
     return Promise.reject(error);
   });
   return () => api.interceptors.response.eject(id);

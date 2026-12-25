@@ -4,6 +4,7 @@ import InspectionBadge from '../components/inspections/InspectionBadge.jsx';
 import InspectionEditor from '../components/inspections/InspectionEditor.jsx';
 import InspectionResults from '../components/inspections/InspectionResults.jsx';
 import InspectionSummary from '../components/inspections/InspectionSummary.jsx';
+import ReportButton from '../components/inspections/ReportButton.jsx';
 import Alert from '../components/ui/Alert.jsx';
 import BackLink from '../components/ui/BackLink.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -33,6 +34,7 @@ export default function InspectionPage() {
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-semibold break-words">Prüfung: {inspection.boatSnapshot.name}</h1>
             <InspectionBadge inspection={inspection} />
+            {!open && <div className="sm:ml-auto"><ReportButton inspection={inspection} /></div>}
           </div>
           <p className="mt-2 max-w-3xl text-sm text-navy-600">
             Dieses Protokoll gibt die erfassten Ergebnisse wieder. Es bestätigt nicht, dass das Boot sicher betrieben werden kann. Diese Entscheidung trifft ausschließlich qualifiziertes Fachpersonal.
