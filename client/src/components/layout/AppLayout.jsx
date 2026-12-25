@@ -1,6 +1,7 @@
 import { Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
+import Brand from './Brand.jsx';
 import Sidebar from './Sidebar.jsx';
 
 export default function AppLayout() {
@@ -23,7 +24,7 @@ export default function AppLayout() {
         <button type="button" onClick={() => setMenuOpen(true)} aria-label="Menü öffnen" aria-expanded={menuOpen} className="rounded-md p-2 hover:bg-navy-800">
           <Menu size={22} aria-hidden="true" />
         </button>
-        <span className="font-semibold">Bootsprüfung</span>
+        <Brand />
       </header>
 
       {menuOpen && (

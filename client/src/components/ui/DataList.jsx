@@ -4,9 +4,10 @@ import { Link } from 'react-router-dom';
  * Records as a table where there is room, and as cards where there is not.
  * The switch depends on the list's own width, so it also fits beside the sidebar.
  * The first column links to the record; a column marked "badge" sits in the card's corner.
+ * With renderPhoto(row, className), each record also shows a picture.
  * @param {{ heading: string, render: (row: any) => any, badge?: boolean, nowrap?: boolean }[]} columns
  */
-export default function DataList({ rows, columns, linkTo }) {
+export default function DataList({ rows, columns, linkTo, renderPhoto }) {
   const [title, ...others] = columns;
   const badge = others.find((column) => column.badge);
   const details = others.filter((column) => !column.badge);
@@ -15,6 +16,7 @@ export default function DataList({ rows, columns, linkTo }) {
       <table className="hidden w-full text-left text-sm @4xl:table">
         <thead className="border-b border-navy-100 bg-navy-50 text-xs text-navy-600">
           <tr>
+            {renderPhoto && <th scope="col" className="py-3 pl-5 font-semibold">Foto</th>}
             {columns.map(({ heading }) => (
               <th key={heading} scope="col" className="whitespace-nowrap px-5 py-3 font-semibold">{heading}</th>
             ))}
@@ -23,6 +25,7 @@ export default function DataList({ rows, columns, linkTo }) {
         <tbody className="divide-y divide-navy-100">
           {rows.map((row) => (
             <tr key={row._id} className="hover:bg-navy-50">
+              {renderPhoto && <td className="w-32 py-3 pl-5">{renderPhoto(row, 'h-18 w-27')}</td>}
               <td className="px-5 py-4 break-words">
                 <Link to={linkTo(row)} className="font-semibold text-navy-800 hover:underline">{title.render(row)}</Link>
               </td>
@@ -37,6 +40,7 @@ export default function DataList({ rows, columns, linkTo }) {
       <ul className="grid gap-px bg-navy-100 @xl:grid-cols-2 @4xl:hidden">
         {rows.map((row) => (
           <li key={row._id} className="relative bg-white p-5 last:odd:col-span-full hover:bg-navy-50">
+            {renderPhoto?.(row, 'mb-4 aspect-3/2 w-full')}
             <div className="flex flex-wrap items-start justify-between gap-2">
               {/* The stretched link makes the whole card a tap target. */}
               <Link to={linkTo(row)} className="min-w-0 font-semibold break-words text-navy-800 after:absolute after:inset-0">{title.render(row)}</Link>

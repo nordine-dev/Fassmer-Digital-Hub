@@ -1,7 +1,8 @@
-import { Activity, Bot, ClipboardCheck, LayoutDashboard, LifeBuoy, LogOut, Ship, TriangleAlert } from 'lucide-react';
+import { Activity, Bot, ClipboardCheck, LayoutDashboard, LogOut, Ship, TriangleAlert } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { label } from '../../utils/labels.js';
+import Brand from './Brand.jsx';
 
 // Entries are added as each feature is built, so there are no dead links.
 const NAV_ITEMS = [
@@ -17,22 +18,18 @@ export default function Sidebar({ onNavigate }) {
   const { user, logout } = useAuth();
   return (
     <div className="flex h-full flex-col bg-navy-900 text-white">
-      <div className="flex items-center gap-3 px-5 py-6">
-        <LifeBuoy size={28} className="text-sky-300" aria-hidden="true" />
-        <div>
-          <p className="font-semibold leading-tight">Bootsprüfung</p>
-          <p className="text-xs text-navy-300">Prüfung und Instandhaltung</p>
-        </div>
+      <div className="px-5 py-6">
+        <Brand logoOnly />
       </div>
-      <nav aria-label="Hauptmenü" className="flex-1 space-y-1 px-3">
+      <nav aria-label="Hauptmenü" className="flex-1 space-y-1 pr-3">
         {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                isActive ? 'bg-navy-700 text-white' : 'text-navy-200 hover:bg-navy-800 hover:text-white'
+              `flex items-center gap-3 border-l-4 px-3 py-2.5 text-sm font-medium transition-colors ${
+                isActive ? 'border-accent bg-navy-800 text-white' : 'border-transparent text-navy-200 hover:bg-navy-800 hover:text-white'
               }`
             }
           >

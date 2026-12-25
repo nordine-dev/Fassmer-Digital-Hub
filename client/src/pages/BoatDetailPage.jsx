@@ -2,6 +2,7 @@ import { ClipboardCheck, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { deleteBoat } from '../api/boats.js';
+import BoatPhoto from '../components/boats/BoatPhoto.jsx';
 import BoatInspections from '../components/inspections/BoatInspections.jsx';
 import BoatIssues from '../components/issues/BoatIssues.jsx';
 import Alert from '../components/ui/Alert.jsx';
@@ -14,6 +15,7 @@ import StatusBadge from '../components/ui/StatusBadge.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { readApiError } from '../utils/apiError.js';
 import { STATUS_TONES } from '../utils/boatOptions.js';
+import { boatPhoto } from '../utils/brand.js';
 import { formatDate } from '../utils/format.js';
 import { label } from '../utils/labels.js';
 import { useBoat } from '../utils/useBoat.js';
@@ -35,6 +37,7 @@ export default function BoatDetailPage() {
     }
   };
 
+  const photo = boat && boatPhoto(boat.type);
   const details = boat && [
     ['Kennnummer', boat.identificationNumber],
     ['Typ', label(boat.type)],
@@ -70,6 +73,10 @@ export default function BoatDetailPage() {
             </div>
           </div>
           <Card className="mt-6">
+            <figure className="mb-6 max-w-md">
+              <BoatPhoto type={boat.type} className="aspect-3/2 w-full" />
+              <figcaption className="mt-2 text-xs text-navy-600">Beispielfoto für den Bootstyp{photo && `. Foto: ${photo.credit}`}</figcaption>
+            </figure>
             <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
               {details.map(([term, value]) => (
                 <div key={term}>

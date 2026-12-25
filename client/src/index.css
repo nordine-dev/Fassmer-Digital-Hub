@@ -1,16 +1,20 @@
 @import 'tailwindcss';
 
-/* Design tokens: navy for structure, white surfaces, status colours for meaning only. */
+/* Design tokens: navy and light blue, white surfaces, square corners. Status colours for meaning only. */
 @theme {
   --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-  --color-navy-50: #f1f5fa;
-  --color-navy-100: #dfe8f2;
-  --color-navy-200: #c0d0e2;
-  --color-navy-300: #93aeca;
-  --color-navy-600: #275584;
-  --color-navy-700: #1b4069;
-  --color-navy-800: #12305a;
-  --color-navy-900: #0b1f3a;
+  --color-navy-50: #f2f5fa;
+  --color-navy-100: #e0e7f3;
+  --color-navy-200: #c3cfe3;
+  --color-navy-300: #9fb0d0;
+  --color-navy-600: #46557f;
+  --color-navy-700: #2b3c6e;
+  --color-navy-800: #1b2b58;
+  --color-navy-900: #101e44;
+  --color-accent: #5bc5f1;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
 }
 
 @layer base {

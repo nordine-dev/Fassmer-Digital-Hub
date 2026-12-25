@@ -11,6 +11,6 @@ export default function StatTile({ label, value, hint, icon: Icon, to }) {
       <p className="mt-1 text-xs text-navy-600">{hint}</p>
     </>
   );
-  const style = 'block min-w-0 rounded-xl border border-navy-100 bg-white p-5 shadow-sm';
-  return to ? <Link to={to} className={`${style} hover:border-navy-300`}>{content}</Link> : <div className={style}>{content}</div>;
+  const style = 'block min-w-0 border border-t-4 border-navy-100 border-t-accent bg-white p-5';
+  return to ? <Link to={to} className={`${style} transition-colors hover:border-navy-900`}>{content}</Link> : <div className={style}>{content}</div>;
 }

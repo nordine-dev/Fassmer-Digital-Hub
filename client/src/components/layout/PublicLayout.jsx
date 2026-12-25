@@ -1,14 +1,13 @@
-import { LifeBuoy } from 'lucide-react';
 import { Link, Outlet } from 'react-router-dom';
+import Brand from './Brand.jsx';
 
 /** Frame for pages that are visible without signing in. */
 export default function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="bg-navy-900 px-4 py-4 text-white sm:px-8">
-        <Link to="/" className="inline-flex items-center gap-3 font-semibold">
-          <LifeBuoy size={24} className="text-sky-300" aria-hidden="true" />
-          Bootsprüfung
+      <header className="border-b-4 border-accent bg-navy-900 px-4 py-5 text-white sm:px-8">
+        <Link to="/" className="inline-block">
+          <Brand />
         </Link>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-8">
