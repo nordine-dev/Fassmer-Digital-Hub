@@ -5,5 +5,3 @@ coverage/
 .env
 .env.*
 !.env.example
-# Fassmer logo and photo: third-party material, local only
-client/src/assets/brand/

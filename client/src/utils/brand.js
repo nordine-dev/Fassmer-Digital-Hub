@@ -1,4 +1,4 @@
-// The Fassmer logo and most photos belong to Fassmer, so Git ignores them.
+// The Fassmer logo and most photos belong to Fassmer. Do not reuse them outside this project.
 // The glob keeps the build working when the files are missing.
 const files = import.meta.glob('../assets/brand/*', { eager: true, query: '?url', import: 'default' });
 
