@@ -75,6 +75,19 @@ Dies ist kein offizielles Fassmer-Produkt.
 
 Eine spätere Änderung dieser Variablen ändert die Passwörter bestehender Konten nicht.
 
+## Verknüpfte Demo-Daten in der Testdatenbank
+
+`npm run seed:showcase` legt 6 fiktive Benutzer, 8 Boote, 10 Prüfungen und 11 Wartungsmängel an, die miteinander verknüpft sind. Der Befehl schreibt immer in `boat_inspection_test`, nie in die Datenbank aus `MONGODB_URI`. Er ergänzt nur, was fehlt, und kann beliebig oft laufen. Die Inhalte stehen in `server/src/seed/showcaseData.js`.
+
+`npm run dev:showcase` startet die API mit dieser Testdatenbank, anstelle von `npm run dev`.
+
+| Konto | Rolle | Passwort |
+|---|---|---|
+| katharina.brandt@example.com | Administrator/-in | `SEED_ADMIN_PASSWORD` |
+| jonas.petersen@example.com, miriam.albrecht@example.com | Prüfer/-in | `SEED_INSPECTOR_PASSWORD` |
+| emre.aydin@example.com, lena.hoffmann@example.com | Techniker/-in | `SEED_INSPECTOR_PASSWORD` |
+| tobias.kranz@example.com | Techniker/-in, deaktiviert | keine Anmeldung möglich |
+
 ## Rollen und Berechtigungen
 
 | Aktion | Prüfer/-in | Techniker/-in | Administrator/-in |

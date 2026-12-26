@@ -4,7 +4,7 @@ import { hashPassword } from '../services/authService.js';
 import { newPassword } from '../validators/authValidators.js';
 import { DEMO_ADMIN, DEMO_BOATS, DEMO_INSPECTOR } from './demoData.js';
 
-function checkPasswords(passwords) {
+export function checkPasswords(passwords) {
   for (const [variable, value] of Object.entries(passwords)) {
     const result = newPassword.safeParse(value);
     if (!result.success) throw new Error(`${variable}: ${result.error.issues[0].message}`);

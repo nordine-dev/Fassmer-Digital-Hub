@@ -9,12 +9,17 @@ dotenv.config({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), '.
 
 const NAMES = { users: 'Benutzer', boats: 'Boote', inspections: 'Prüfungen', issues: 'Mängel' };
 
-/** Connects, runs one seeding task and reports what it added. */
-export async function runSeed(task) {
+export const TEST_DATABASE = 'boat_inspection_test';
+
+/**
+ * Connects, runs one seeding task and reports what it added.
+ * @param {{ dbName?: string }} options dbName replaces the database named in MONGODB_URI
+ */
+export async function runSeed(task, options) {
   try {
     const env = loadEnv();
     if (!env.MONGODB_URI) throw new Error('Tragen Sie zuerst MONGODB_URI in server/.env ein');
-    if (!(await connectDatabase(env.MONGODB_URI))) throw new Error(getDatabaseError());
+    if (!(await connectDatabase(env.MONGODB_URI, options))) throw new Error(getDatabaseError());
     const added = Object.entries(await task(env)).map(([name, count]) => `${count} ${NAMES[name]}`);
     console.log(`Beispieldaten in ${mongoose.connection.db.databaseName} angelegt: ${added.join(', ')}`);
   } catch (error) {

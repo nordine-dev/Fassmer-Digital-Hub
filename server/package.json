@@ -8,6 +8,8 @@
     "start": "node src/index.js",
     "seed": "node src/seed/index.js",
     "seed:inspections": "node src/seed/inspections.js",
+    "seed:showcase": "node src/seed/showcase.js",
+    "dev:showcase": "node src/seed/showcaseServer.js",
     "test": "npm run test:unit && npm run test:db",
     "test:unit": "vitest run --exclude \"tests/db/**\"",
     "test:db": "vitest run tests/db"
