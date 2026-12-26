@@ -24,6 +24,8 @@ function normalise(error) {
   }
   if (error.type === 'entity.parse.failed') return new AppError(400, 'Die Anfrage enthält kein gültiges JSON');
   if (error.type === 'entity.too.large') return new AppError(413, 'Die Anfrage ist zu groß');
+  // Express marks errors caused by the request itself, such as an unreadable address or encoding, with a 4xx status.
+  if (error.status >= 400 && error.status < 500) return new AppError(error.status, 'Die Anfrage ist ungültig');
   return null;
 }
 

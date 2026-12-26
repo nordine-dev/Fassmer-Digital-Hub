@@ -1,11 +1,11 @@
-import { Plus, Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { listUsers } from '../api/users.js';
 import Button from '../components/ui/Button.jsx';
 import DataList from '../components/ui/DataList.jsx';
-import { CONTROL } from '../components/ui/Field.jsx';
 import FilterSelect from '../components/ui/FilterSelect.jsx';
 import PagedList from '../components/ui/PagedList.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
+import SearchField from '../components/ui/SearchField.jsx';
 import { RoleLabel, UserAvatar } from '../components/users/UserIdentity.jsx';
 import UserStatusBadge from '../components/users/UserStatusBadge.jsx';
 import { formatDate, plural } from '../utils/format.js';
@@ -30,10 +30,7 @@ export default function UsersPage() {
         <Button to="/users/new"><Plus size={16} aria-hidden="true" />Benutzer anlegen</Button>
       </PageHeader>
       <div className="mt-6 flex flex-wrap gap-3">
-        <div className="relative min-w-60 flex-1">
-          <Search size={16} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-navy-600" />
-          <input type="search" aria-label="Benutzer suchen" placeholder="Name, E-Mail-Adresse oder Position" maxLength={100} value={params.get('search') ?? ''} onChange={(event) => update('search', event.target.value)} className={`${CONTROL} border-navy-200 pl-9`} />
-        </div>
+        <SearchField label="Benutzer suchen" placeholder="Name, E-Mail-Adresse oder Position" value={params.get('search') ?? ''} onChange={(value) => update('search', value)} />
         <FilterSelect label="Rolle" all="Alle Rollen" options={USER_ROLES} value={params.get('role')} onChange={(value) => update('role', value)} />
         <FilterSelect label="Status" all="Aktive und deaktivierte" options={[{ value: 'true', label: 'Nur aktive' }, { value: 'false', label: 'Nur deaktivierte' }]} value={params.get('active')} onChange={(value) => update('active', value)} />
       </div>

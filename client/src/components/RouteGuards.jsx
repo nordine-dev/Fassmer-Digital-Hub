@@ -11,7 +11,7 @@ import Loading from './ui/Loading.jsx';
 
 /** Shows its pages only to signed-in users. The API enforces the same rule. */
 export function RequireAuth() {
-  const { user, status, restoreSession, logout } = useAuth();
+  const { user, status, signedOut, restoreSession, logout } = useAuth();
   const location = useLocation();
   if (status === 'loading') return <Loading label="Anmeldung wird geprüft" />;
   if (status === 'error') {
@@ -26,7 +26,7 @@ export function RequireAuth() {
     );
   }
   if (user?.mustChangePassword) return <ForcedPasswordPage />;
-  return user ? <AppLayout /> : <Navigate to="/login" replace state={{ from: location }} />;
+  return user ? <AppLayout /> : <Navigate to="/login" replace state={signedOut ? null : { from: location }} />;
 }
 
 /** Pages of an area that not every role may use. */

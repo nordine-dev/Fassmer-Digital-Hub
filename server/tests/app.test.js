@@ -25,6 +25,21 @@ describe('API foundation', () => {
     expect(res.status).toBe(400);
   });
 
+  it('blames the request, not the server, for unreadable input', async () => {
+    const send = (type, value) => request(app).post('/api/health').set('Content-Type', 'application/json').set(type, value).send('{}');
+    const responses = await Promise.all([
+      send('Content-Type', 'application/json; charset=foo'),
+      send('Content-Encoding', 'foo'),
+      send('Content-Encoding', 'gzip'),
+    ]);
+    expect(responses.map((r) => r.status)).toEqual([415, 415, 400]);
+    expect(responses[0].body.error.message).toBe('Die Anfrage ist ungültig');
+  });
+
+  it('forbids storing API answers', async () => {
+    expect((await request(app).get('/api/health')).headers['cache-control']).toBe('no-store');
+  });
+
   it('allows only the configured origin', async () => {
     const res = await request(app).get('/api/health').set('Origin', 'http://evil.example');
     expect(res.headers['access-control-allow-origin']).toBe('http://localhost:5173');

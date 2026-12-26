@@ -10,11 +10,18 @@ export function AuthProvider({ children }) {
   // 'loading' while a stored token is checked; 'error' if the server cannot be asked.
   const [status, setStatus] = useState(tokenStore.get() ? 'loading' : 'ready');
 
-  const logout = useCallback(() => {
+  // True after a deliberate sign-out. The next person then starts on their own dashboard.
+  const [signedOut, setSignedOut] = useState(false);
+
+  const endSession = useCallback(() => {
     tokenStore.clear();
     setUser(null);
     setStatus('ready');
   }, []);
+  const logout = useCallback(() => {
+    setSignedOut(true);
+    endSession();
+  }, [endSession]);
 
   const restoreSession = useCallback(async () => {
     if (!tokenStore.get()) return;
@@ -29,15 +36,16 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = onSessionExpired(logout);
+    const unsubscribe = onSessionExpired(endSession);
     restoreSession();
     return unsubscribe;
-  }, [logout, restoreSession]);
+  }, [endSession, restoreSession]);
 
   /** Signs in, or continues with a new token after a password change. */
   const startSession = useCallback(({ user: signedIn, token }) => {
     tokenStore.set(token);
     setUser(signedIn);
+    setSignedOut(false);
     setStatus('ready');
   }, []);
 
@@ -45,6 +53,7 @@ export function AuthProvider({ children }) {
     return {
       user,
       status,
+      signedOut,
       isAdmin: user?.role === 'admin',
       login: async (credentials) => startSession(await authApi.login(credentials)),
       register: async (details) => startSession(await authApi.register(details)),
@@ -53,7 +62,7 @@ export function AuthProvider({ children }) {
       logout,
       restoreSession,
     };
-  }, [user, status, startSession, logout, restoreSession]);
+  }, [user, status, signedOut, startSession, logout, restoreSession]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

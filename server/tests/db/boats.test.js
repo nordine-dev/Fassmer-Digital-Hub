@@ -37,6 +37,12 @@ describe('boats API', () => {
     expect(responses.map((r) => r.status)).toEqual([401, 401, 401, 401, 401]);
   });
 
+  it('answers unusual addresses and search texts without a server error', async () => {
+    const responses = await Promise.all([call('get', '/%E0%A4%A'), call('get', '?search=a%00b'), call('get', '?search=.*(%5B')]);
+    expect(responses.map((r) => r.status)).toEqual([400, 200, 200]);
+    expect(responses[1].body.total).toBe(0);
+  });
+
   it('creates, reads and updates a boat', async () => {
     const created = await add({ createdBy: admin.user.id });
     expect(created.identificationNumber).toBe('TEST-001');
