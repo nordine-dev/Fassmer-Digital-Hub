@@ -27,7 +27,7 @@ export default function ProblemSummary({ boatId }) {
         {error && <Alert>{error}</Alert>}
         {data?.total === 0 && <p className="text-sm text-navy-600">Es gibt keine offenen Mängel.</p>}
         {data?.result && (
-          <AiPanel source={data.result.source} disclaimer={data.result.disclaimer}>
+          <AiPanel source={data.result.source} fallback={data.result.fallback} disclaimer={data.result.disclaimer}>
             <p>{data.result.summary}</p>
             {data.included < data.total && <p>Berücksichtigt sind die {data.included} neuesten von {data.total} offenen Mängeln.</p>}
             <AiList title="Empfohlene nächste Schritte" items={data.result.recommendations} />

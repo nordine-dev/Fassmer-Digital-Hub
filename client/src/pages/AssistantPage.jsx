@@ -22,7 +22,7 @@ export default function AssistantPage() {
       <Card className="mt-6">
         <form onSubmit={form.onSubmit} noValidate className="space-y-4">
           {form.formError && <Alert>{form.formError}</Alert>}
-          <Field label="Mangelbeschreibung" multiline rows={4} maxLength={2000} placeholder="Beispiel: Die Notbeleuchtung schaltet sich nicht ein." hint="Nennen Sie die Ausrüstung und das Fehlerbild. Bei unmittelbarer Gefahr gelten Ihre Notfallanweisungen." {...form.field('description')} />
+          <Field label="Mangelbeschreibung" multiline rows={4} maxLength={2000} placeholder="Beispiel: Die Notbeleuchtung schaltet sich nicht ein." hint="Nennen Sie die Ausrüstung und das Fehlerbild, aber keine Personennamen: Der Text kann an Google Gemini gesendet werden. Bei unmittelbarer Gefahr gelten Ihre Notfallanweisungen." {...form.field('description')} />
           <Button type="submit" disabled={form.busy}>{form.busy ? 'Wird angefragt' : 'Assistenten fragen'}</Button>
         </form>
       </Card>

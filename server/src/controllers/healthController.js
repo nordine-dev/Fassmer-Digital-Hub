@@ -1,4 +1,5 @@
 import { getDatabaseStatus } from '../config/database.js';
+import { aiMode } from '../services/ai/index.js';
 
 /** Reports real service state. Responds 503 until the database is reachable. */
 export const getHealth = (env) => async (_req, res) => {
@@ -8,6 +9,6 @@ export const getHealth = (env) => async (_req, res) => {
     status: healthy ? 'ok' : 'degraded',
     api: 'running',
     database,
-    ai: { mode: env.AI_PROVIDER },
+    ai: { mode: aiMode(env) },
   });
 };

@@ -4,7 +4,7 @@ import { getDashboard } from '../controllers/dashboardController.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { requireDatabase } from '../middleware/requireDatabase.js';
 import { createAiLimiter } from '../middleware/rateLimits.js';
-import { createAiService } from '../services/ai/index.js';
+import { createAiFromEnv } from '../services/ai/index.js';
 import { createAiRouter } from './aiRoutes.js';
 import { createAuthRouter } from './authRoutes.js';
 import { boatRouter } from './boatRoutes.js';
@@ -24,7 +24,7 @@ export function createRouter(env) {
   router.use('/boats', staff, boatRouter);
   router.use('/inspections', staff, inspectionRouter);
   // One limiter for both routers, so the limit covers all AI requests of a user.
-  const ai = createAiService(env.AI_PROVIDER);
+  const ai = createAiFromEnv(env);
   const aiLimiter = createAiLimiter();
   router.use('/ai', staff, createAiRouter(ai, aiLimiter));
   router.use('/issues', signedIn, createIssueRouter(ai, aiLimiter));

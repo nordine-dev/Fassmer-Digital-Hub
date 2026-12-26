@@ -30,7 +30,11 @@ const schema = z.object({
   MAIL_FROM: z.string().trim().default(''),
   // Set by Vercel itself.
   VERCEL: z.string().default(''),
-  AI_PROVIDER: z.enum(['demo']).default('demo'),
+  AI_PROVIDER: z.enum(['demo', 'gemini']).default('demo'),
+  // May be blank: the assistant then stays in demo mode.
+  GEMINI_API_KEY: z.string().trim().default(''),
+  // Google retires models regularly, so the name can be changed without new code.
+  GEMINI_MODEL: z.string().trim().default('').transform((name) => name || 'gemini-3.5-flash-lite'),
 });
 
 /** Validates environment variables. Error messages name variables, never their values. */

@@ -92,8 +92,8 @@ export async function suggestForIssue(id, user, ai) {
   const issue = await getUnresolved(id, user);
   const analysis = await ai.analyze({ description: issue.description, category: issue.category });
   if (analysis.status === 'answered') {
-    const { source, summary, checks, technicianRequired, technicianReason } = analysis;
-    issue.aiSuggestion = { source, summary, preliminaryChecks: checks, technicianRequired, technicianReason };
+    const { source, summary, possibleCauses, checks, technicianRequired, technicianReason } = analysis;
+    issue.aiSuggestion = { source, summary, possibleCauses, preliminaryChecks: checks, technicianRequired, technicianReason };
     await issue.save();
   }
   return { issue, analysis };

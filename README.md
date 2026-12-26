@@ -12,7 +12,7 @@ Dies ist kein offizielles Fassmer-Produkt.
 | 3 | Anbindung an MongoDB Atlas, Datenmodelle und Beispieldaten | Fertig |
 | 4 | Registrierung, Anmeldung und Bootsverwaltung | Fertig |
 | 5 | Bootsprüfungen, Prüfhistorie, Übersicht und responsive Darstellung | Fertig |
-| 6 | KI-Assistent mit festen Regeln, Behebung von Wartungsmängeln | Fertig |
+| 6 | KI-Assistent mit Google Gemini oder festen Regeln, Behebung von Wartungsmängeln | Fertig |
 | 7 | PDF-Prüfberichte, Benutzerverwaltung, Rollen, Einstellungen und Änderungsprotokoll | Fertig |
 | 8 | Abschlusstest | Noch nicht umgesetzt |
 
@@ -145,7 +145,16 @@ Der Verlauf bleibt vollständig erhalten. Öffnet die Administration einen Mange
 
 ## KI-Assistent
 
-**Kein KI-Anbieter ist verbunden.** Die Antworten des Assistenten folgen festen Regeln in `server/src/services/ai/demoProvider.js`. Es wird kein KI-Modell verwendet, und keine Daten verlassen den Server. Er versteht deutsche und englische Beschreibungen und antwortet auf Deutsch.
+`AI_PROVIDER` in `server/.env` bestimmt, woher die Antworten kommen. Der Assistent versteht deutsche und englische Beschreibungen und antwortet auf Deutsch.
+
+| Wert | Verhalten |
+|---|---|
+| `demo` (Vorgabe) | Feste Regeln in `server/src/services/ai/demoProvider.js`. Kein KI-Modell, keine Daten verlassen den Server. |
+| `gemini` | Google Gemini, mit `GEMINI_API_KEY` in `server/.env`. Modell: `gemini-3.5-flash-lite`, änderbar mit `GEMINI_MODEL`. Nennt zusätzlich mögliche Ursachen. |
+
+Fehlt der Schlüssel, ist Gemini nicht erreichbar oder ist eine Antwort unbrauchbar, antworten die festen Regeln. Die Oberfläche kennzeichnet, woher eine Antwort stammt.
+
+**Datenschutz bei `gemini`:** Mangelbeschreibungen, Kategorien und Schweregrade gehen an Google. Namen von Booten und Konten sendet die Anwendung nicht mit. Sie können aber in einer Beschreibung stehen. Vor der Nutzung mit echten Firmendaten die Bedingungen von Google prüfen, besonders im kostenlosen Tarif.
 
 | Ort | Funktion |
 |---|---|
@@ -161,7 +170,7 @@ Der Server setzt für jeden Anbieter diese Grenzen durch:
 
 Der Wortfilter ist eine zusätzliche Absicherung und erkennt nicht jede denkbare Formulierung. Alle sicherheitsrelevanten Entscheidungen trifft qualifiziertes Fachpersonal.
 
-Um später einen echten Anbieter anzubinden: `analyze()` und `summarize()` umsetzen, den Anbieter in `server/src/services/ai/index.js` eintragen und seinen Namen für `AI_PROVIDER` in `server/src/config/env.js` zulassen.
+Um einen weiteren Anbieter anzubinden: `analyze()` und `summarize()` umsetzen, den Anbieter in `createAiFromEnv()` in `server/src/services/ai/index.js` eintragen und seinen Namen für `AI_PROVIDER` in `server/src/config/env.js` zulassen.
 
 ## Starten
 

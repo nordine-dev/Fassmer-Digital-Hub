@@ -21,7 +21,9 @@ function describe(health, failed) {
   const ai =
     health?.ai.mode === 'demo'
       ? { tone: 'warning', label: 'Ohne KI-Anbieter', text: 'Die Antworten folgen festen Regeln und sind Beispiele.' }
-      : UNKNOWN;
+      : health?.ai.mode === 'gemini'
+        ? { tone: 'success', label: 'Gemini eingerichtet', text: 'Antworten kommen von Google Gemini. Bei einem Fehler antworten die festen Regeln.' }
+        : UNKNOWN;
   return [
     { name: 'API-Server', icon: Server, ...api },
     { name: 'Datenbank', icon: Database, ...(DATABASE[health?.database] ?? UNKNOWN) },

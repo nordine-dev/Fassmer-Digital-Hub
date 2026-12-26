@@ -8,6 +8,8 @@ const aiSuggestionSchema = new mongoose.Schema(
   {
     source: { type: String, required: true },
     summary: { type: String, required: true },
+    // No default: suggestions from before this field existed stay exactly as they are.
+    possibleCauses: { type: [String], default: undefined },
     preliminaryChecks: { type: [String], default: [] },
     technicianRequired: { type: Boolean, required: true },
     technicianReason: { type: String, default: '' },
