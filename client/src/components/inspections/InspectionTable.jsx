@@ -1,4 +1,5 @@
 import { formatDay } from '../../utils/format.js';
+import BoatPhoto, { PhotoNote } from '../boats/BoatPhoto.jsx';
 import DataList from '../ui/DataList.jsx';
 import InspectionBadge from './InspectionBadge.jsx';
 
@@ -17,5 +18,11 @@ const ID_NUMBER = { heading: 'Kennnummer', render: (row) => row.boatSnapshot.ide
 /** On a boat's own page the boat columns are left out. */
 export default function InspectionTable({ inspections, showBoat = true }) {
   const columns = showBoat ? [BOAT, ID_NUMBER, DATE, ...REST] : [DATE, ...REST];
-  return <DataList rows={inspections} columns={columns} linkTo={(row) => `/inspections/${row._id}`} />;
+  const renderPhoto = showBoat ? (row, className) => <BoatPhoto type={row.boatSnapshot.type} className={className} /> : undefined;
+  return (
+    <>
+      <DataList rows={inspections} columns={columns} linkTo={(row) => `/inspections/${row._id}`} renderPhoto={renderPhoto} smallPhoto />
+      {showBoat && <PhotoNote />}
+    </>
+  );
 }

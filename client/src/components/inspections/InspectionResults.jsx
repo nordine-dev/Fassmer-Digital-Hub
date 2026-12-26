@@ -1,6 +1,7 @@
 import { groupByCategory } from '../../utils/checklist.js';
 import { RESULT_TONES } from '../../utils/inspectionOptions.js';
 import { checkLabel, label } from '../../utils/labels.js';
+import CategoryLabel from '../ui/CategoryLabel.jsx';
 import Card from '../ui/Card.jsx';
 import StatusBadge from '../ui/StatusBadge.jsx';
 
@@ -10,7 +11,7 @@ export default function InspectionResults({ inspection }) {
     <>
       {groupByCategory(inspection.checklist).map(({ category, items }) => (
         <Card key={category} className="mt-6 overflow-hidden !p-0">
-          <h2 className="border-b border-navy-100 bg-navy-50 px-5 py-3 font-semibold">{label(category)}</h2>
+          <h2 className="border-b border-navy-100 bg-navy-50 px-5 py-3 font-semibold"><CategoryLabel category={category} /></h2>
           <ul className="divide-y divide-navy-100">
             {items.map((item) => (
               <li key={item._id} className="px-5 py-4">

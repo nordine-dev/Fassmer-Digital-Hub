@@ -4,10 +4,10 @@ import { completeInspection, discardInspection, saveInspection } from '../../api
 import { readApiError } from '../../utils/apiError.js';
 import { findMissing, groupByCategory, toProgress } from '../../utils/checklist.js';
 import { plural } from '../../utils/format.js';
-import { label } from '../../utils/labels.js';
 import { useAutosave } from '../../utils/useAutosave.js';
 import Alert from '../ui/Alert.jsx';
 import Button from '../ui/Button.jsx';
+import CategoryLabel from '../ui/CategoryLabel.jsx';
 import Card from '../ui/Card.jsx';
 import ConfirmDialog from '../ui/ConfirmDialog.jsx';
 import Field from '../ui/Field.jsx';
@@ -79,7 +79,7 @@ export default function InspectionEditor({ inspection, onCompleted }) {
     <>
       {groups.map(({ category, items }) => (
         <Card key={category} className="mt-6 overflow-hidden !p-0">
-          <h2 className="border-b border-navy-100 bg-navy-50 px-5 py-3 font-semibold">{label(category)}</h2>
+          <h2 className="border-b border-navy-100 bg-navy-50 px-5 py-3 font-semibold"><CategoryLabel category={category} /></h2>
           {items.map(({ index }) => (
             <ChecklistItem key={draft.checklist[index]._id} item={draft.checklist[index]} index={index} errors={errors} disabled={dialog.busy} onChange={changeItem} />
           ))}

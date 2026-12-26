@@ -5,7 +5,7 @@ import { requireAssignable } from './userService.js';
 
 const UNRESOLVED = { status: { $ne: 'Resolved' } };
 const SUMMARY_LIMIT = 200;
-const withNames = (query) => query.populate('boat', 'name identificationNumber').populate('reportedBy assignedTo', 'name');
+const withNames = (query) => query.populate('boat', 'name identificationNumber type').populate('reportedBy assignedTo', 'name');
 
 export async function listIssues({ status, severity, category, boat, assigned, page, limit }, user) {
   const filter = { ...(assigned === 'none' && { assignedTo: null }), ...(await issueScope(user)), ...(status && { status }), ...(severity && { severity }), ...(category && { category }), ...(boat && { boat }) };

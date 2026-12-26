@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { getInspection } from '../api/inspections.js';
+import BoatPhoto from '../components/boats/BoatPhoto.jsx';
 import InspectionBadge from '../components/inspections/InspectionBadge.jsx';
 import InspectionEditor from '../components/inspections/InspectionEditor.jsx';
 import InspectionResults from '../components/inspections/InspectionResults.jsx';
@@ -32,6 +33,7 @@ export default function InspectionPage() {
       {inspection && (
         <>
           <div className="flex flex-wrap items-center gap-3">
+            <BoatPhoto type={inspection.boatSnapshot.type} className="h-18 w-27 shrink-0" />
             <h1 className="text-2xl font-semibold break-words">Prüfung: {inspection.boatSnapshot.name}</h1>
             <InspectionBadge inspection={inspection} />
             {!open && <div className="sm:ml-auto"><ReportButton inspection={inspection} /></div>}

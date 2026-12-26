@@ -13,11 +13,11 @@ import RecentSection from '../components/ui/RecentSection.jsx';
 import AuditList from '../components/users/AuditList.jsx';
 import TemporaryPassword from '../components/users/TemporaryPassword.jsx';
 import UserFields from '../components/users/UserFields.jsx';
+import { RoleLabel, UserAvatar } from '../components/users/UserIdentity.jsx';
 import UserStatusBadge from '../components/users/UserStatusBadge.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { readApiError } from '../utils/apiError.js';
 import { formatDateTime } from '../utils/format.js';
-import { label } from '../utils/labels.js';
 import { useForm } from '../utils/useForm.js';
 import { useLoad } from '../utils/useLoad.js';
 import { USER_ROLES } from '../utils/userOptions.js';
@@ -97,6 +97,7 @@ function UserContent({ user, onUpdate }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
+        <UserAvatar user={user} className="size-14 text-lg" />
         <h1 className="text-3xl font-semibold tracking-tight break-words">{user.name}</h1>
         <UserStatusBadge user={user} />
       </div>
@@ -107,7 +108,7 @@ function UserContent({ user, onUpdate }) {
           <div className="space-y-6">
             <Card>
               <h2 className="text-lg font-semibold">Konto</h2>
-              <DetailList items={[['Rolle', label(user.role)], ['Angelegt am', formatDateTime(user.createdAt)], ['Letzte Anmeldung', user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'Unbekannt'], ['Zuletzt geändert am', formatDateTime(user.updatedAt)]]} />
+              <DetailList items={[['Rolle', <RoleLabel key="role" role={user.role} />], ['Angelegt am', formatDateTime(user.createdAt)], ['Letzte Anmeldung', user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'Unbekannt'], ['Zuletzt geändert am', formatDateTime(user.updatedAt)]]} />
             </Card>
             {own ? (
               <p className="text-sm text-navy-600">Dies ist Ihr eigenes Konto. Rolle und Status kann nur eine andere Person mit Administratorrechten ändern. Ihr Passwort ändern Sie in den Einstellungen.</p>

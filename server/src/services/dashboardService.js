@@ -32,7 +32,7 @@ async function getTechnicianData(user) {
   const [statusRows, severityRows, issues] = await Promise.all([
     MaintenanceIssue.aggregate([{ $match: mine }, countBy('$status')]),
     MaintenanceIssue.aggregate([{ $match: { ...mine, ...UNRESOLVED } }, countBy('$severity')]),
-    MaintenanceIssue.find({ ...mine, ...UNRESOLVED }).select('boat description severity status createdAt').populate('boat', 'name').sort({ createdAt: 1 }).limit(6),
+    MaintenanceIssue.find({ ...mine, ...UNRESOLVED }).select('boat category description severity status createdAt').populate('boat', 'name type').sort({ createdAt: 1 }).limit(6),
   ]);
   return { issuesByStatus: fill(ISSUE_STATUSES, statusRows), issuesBySeverity: fill(ISSUE_SEVERITIES, severityRows), issues };
 }

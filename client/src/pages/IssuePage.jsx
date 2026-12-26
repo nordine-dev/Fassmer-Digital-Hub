@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { getIssue, reopenIssue } from '../api/issues.js';
+import BoatPhoto from '../components/boats/BoatPhoto.jsx';
 import IssueActionForm from '../components/issues/IssueActionForm.jsx';
 import IssueAssignment from '../components/issues/IssueAssignment.jsx';
 import IssueHistory from '../components/issues/IssueHistory.jsx';
@@ -8,6 +9,7 @@ import IssueSuggestion from '../components/issues/IssueSuggestion.jsx';
 import Alert from '../components/ui/Alert.jsx';
 import BackLink from '../components/ui/BackLink.jsx';
 import Button from '../components/ui/Button.jsx';
+import CategoryLabel from '../components/ui/CategoryLabel.jsx';
 import Card from '../components/ui/Card.jsx';
 import Loading from '../components/ui/Loading.jsx';
 import StatusBadge from '../components/ui/StatusBadge.jsx';
@@ -25,7 +27,7 @@ function IssueContent({ issue, disclaimer, onUpdate }) {
   const boatName = issue.boat?.name ?? 'Unbekannt';
   const details = [
     ['Boot', issue.boat && can(user, 'boats') ? <Link key="boat" to={`/boats/${issue.boat._id}`} className="underline">{boatName}</Link> : boatName],
-    ['Kategorie', label(issue.category)],
+    ['Kategorie', <CategoryLabel key="category" category={issue.category} />],
     ['Gemeldet von', issue.reportedBy?.name ?? 'Unbekannt'],
     ['Gemeldet am', formatDate(issue.createdAt)],
     ['Zuständig', issue.assignedTo?.name ?? 'Nicht zugewiesen'],
@@ -38,8 +40,9 @@ function IssueContent({ issue, disclaimer, onUpdate }) {
         <StatusBadge tone={SEVERITY_TONES[issue.severity]}>Schweregrad: {label(issue.severity)}</StatusBadge>
       </div>
       <h1 className="mt-3 text-xl font-semibold break-words">{describeIssue(issue.description)}</h1>
-      <Card className="mt-6">
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-3">
+      <Card className="mt-6 flex flex-col gap-6 sm:flex-row">
+        <BoatPhoto type={issue.boat?.type} className="h-36 w-54 shrink-0" />
+        <dl className="grid flex-1 grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-3">
           {details.map(([term, value]) => (
             <div key={term} className="min-w-0">
               <dt className="text-xs font-medium text-navy-600">{term}</dt>

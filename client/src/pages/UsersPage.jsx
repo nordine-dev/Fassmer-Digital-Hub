@@ -6,16 +6,16 @@ import { CONTROL } from '../components/ui/Field.jsx';
 import FilterSelect from '../components/ui/FilterSelect.jsx';
 import PagedList from '../components/ui/PagedList.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
+import { RoleLabel, UserAvatar } from '../components/users/UserIdentity.jsx';
 import UserStatusBadge from '../components/users/UserStatusBadge.jsx';
 import { formatDate, plural } from '../utils/format.js';
-import { label } from '../utils/labels.js';
 import { useListQuery } from '../utils/useListQuery.js';
 import { USER_ROLES } from '../utils/userOptions.js';
 
 const COLUMNS = [
-  { heading: 'Name', render: (user) => user.name },
+  { heading: 'Name', render: (user) => <span className="inline-flex items-center gap-3"><UserAvatar user={user} />{user.name}</span> },
   { heading: 'E-Mail-Adresse', render: (user) => <span className="break-all">{user.email}</span> },
-  { heading: 'Rolle', render: (user) => label(user.role), nowrap: true },
+  { heading: 'Rolle', render: (user) => <RoleLabel role={user.role} />, nowrap: true },
   { heading: 'Angelegt am', render: (user) => formatDate(user.createdAt), nowrap: true },
   { heading: 'Letzte Anmeldung', render: (user) => (user.lastLoginAt ? formatDate(user.lastLoginAt) : 'Unbekannt'), nowrap: true },
   { heading: 'Status', render: (user) => <UserStatusBadge user={user} />, badge: true },

@@ -5,9 +5,10 @@ import { Link } from 'react-router-dom';
  * The switch depends on the list's own width, so it also fits beside the sidebar.
  * The first column links to the record; a column marked "badge" sits in the card's corner.
  * With renderPhoto(row, className), each record also shows a picture.
+ * With smallPhoto, the table shows it smaller, for lists with many columns.
  * @param {{ heading: string, render: (row: any) => any, badge?: boolean, nowrap?: boolean }[]} columns
  */
-export default function DataList({ rows, columns, linkTo, renderPhoto }) {
+export default function DataList({ rows, columns, linkTo, renderPhoto, smallPhoto = false }) {
   const [title, ...others] = columns;
   const badge = others.find((column) => column.badge);
   const details = others.filter((column) => !column.badge);
@@ -25,7 +26,7 @@ export default function DataList({ rows, columns, linkTo, renderPhoto }) {
         <tbody className="divide-y divide-navy-100">
           {rows.map((row) => (
             <tr key={row._id} className="hover:bg-navy-50">
-              {renderPhoto && <td className="w-32 py-3 pl-5">{renderPhoto(row, 'h-18 w-27')}</td>}
+              {renderPhoto && <td className={`py-3 pl-5 ${smallPhoto ? 'w-23' : 'w-32'}`}>{renderPhoto(row, smallPhoto ? 'h-12 w-18' : 'h-18 w-27')}</td>}
               <td className="px-5 py-4 break-words">
                 <Link to={linkTo(row)} className="font-semibold text-navy-800 hover:underline">{title.render(row)}</Link>
               </td>
