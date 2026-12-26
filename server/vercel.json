@@ -5,5 +5,6 @@
   "functions": {
     "api/index.js": { "includeFiles": "node_modules/dejavu-fonts-ttf/ttf/DejaVuSans*.ttf" }
   },
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] }],
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
 }
