@@ -101,7 +101,8 @@ Neue Registrierungen erhalten immer die Rolle Prüfer/-in. Administrationsrechte
 
 ## Benutzerverwaltung
 
-- **Anlegen und Passwort zurücksetzen:** Die Anwendung erzeugt ein temporäres Passwort und zeigt es genau einmal an. Es muss bei der nächsten Anmeldung geändert werden. E-Mails werden nicht verschickt.
+- **Anlegen und Passwort zurücksetzen:** Die Anwendung erzeugt ein temporäres Passwort und zeigt es genau einmal an. Es muss bei der nächsten Anmeldung geändert werden. Diese Passwörter werden nicht per E-Mail verschickt.
+- **Passwort vergessen:** Über den Link auf der Anmeldeseite fordern Benutzer selbst eine E-Mail an. Der Link darin gilt 60 Minuten und nur einmal. Dafür müssen `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` und `SMTP_PASSWORD` gesetzt sein, lokal in `server/.env` und auf Vercel im Server-Projekt. Fehlen sie lokal, erscheint der Link im Terminal des Servers.
 - **Deaktivieren:** Das Konto wird sofort überall abgemeldet. Konten werden nicht gelöscht, damit alle Datensätze ihren Verfasser behalten.
 - **Schutz vor Aussperren:** Administratoren können ihre eigene Rolle und ihren eigenen Status nicht ändern. Es bleibt immer mindestens ein aktiver Administrator.
 - **Änderungsprotokoll:** Änderungen an Benutzern, Rollen und Einstellungen werden mit Person und Zeitpunkt gespeichert. Passwörter erscheinen dort nie.
@@ -236,6 +237,7 @@ client/tests            Automatische Tests der Oberfläche
 
 - Passwörter werden nur als bcrypt-Hash gespeichert.
 - Jede Berechtigung prüft der Server. Rolle und Status werden bei jeder Anfrage neu aus der Datenbank gelesen.
+- Links zum Zurücksetzen werden nur als Hash gespeichert. Die Antwort verrät nicht, ob ein Konto besteht.
 - Ein neues Passwort, ein Zurücksetzen oder eine Deaktivierung beendet alle früheren Sitzungen.
 - Nach 10 fehlgeschlagenen Anmeldungen ist eine Adresse bis zu 15 Minuten gesperrt. Ein Neustart des Servers hebt die Sperre auf.
 - Das Anmeldetoken liegt im localStorage. Für einen Prototyp ist das vertretbar, im Produktivbetrieb sind httpOnly-Cookies vorzuziehen.

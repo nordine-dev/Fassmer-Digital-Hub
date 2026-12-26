@@ -6,6 +6,8 @@ const checkEmail = (email) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ?
 export const validateLogin = ({ email, password }) =>
   compact({ email: checkEmail(email), password: password ? '' : 'Geben Sie Ihr Passwort ein' });
 
+export const validateForgotPassword = ({ email }) => compact({ email: checkEmail(email) });
+
 const checkName = (name) => (name.trim().length < 2 ? 'Geben Sie einen Namen ein' : '');
 
 function checkNewPassword(password) {
@@ -16,6 +18,12 @@ function checkNewPassword(password) {
 export const validatePasswordChange = ({ currentPassword, newPassword, confirmPassword }) =>
   compact({
     currentPassword: currentPassword ? '' : 'Geben Sie Ihr aktuelles Passwort ein',
+    newPassword: checkNewPassword(newPassword),
+    confirmPassword: newPassword === confirmPassword ? '' : 'Die Passwörter stimmen nicht überein',
+  });
+
+export const validatePasswordReset = ({ newPassword, confirmPassword }) =>
+  compact({
     newPassword: checkNewPassword(newPassword),
     confirmPassword: newPassword === confirmPassword ? '' : 'Die Passwörter stimmen nicht überein',
   });

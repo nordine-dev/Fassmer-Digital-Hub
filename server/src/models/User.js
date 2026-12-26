@@ -22,6 +22,8 @@ const userSchema = new mongoose.Schema(
     active: { type: Boolean, default: true },
     // Set with a temporary password: only the password can be changed until then.
     mustChangePassword: { type: Boolean, default: false },
+    // Open "forgot password" link. Holds only a hash, never the token itself.
+    passwordReset: { type: new mongoose.Schema({ tokenHash: String, expiresAt: Date }, { _id: false }), select: false },
     lastLoginAt: { type: Date, default: null },
     // Part of every token. Raising it ends all earlier sessions.
     tokenVersion: { type: Number, default: 0 },
@@ -34,6 +36,7 @@ const userSchema = new mongoose.Schema(
       transform: (_doc, json) => {
         delete json.passwordHash;
         delete json.tokenVersion;
+        delete json.passwordReset;
         delete json.adminActionAt;
         delete json.__v;
         return json;

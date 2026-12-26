@@ -1,14 +1,16 @@
 import { Router } from 'express';
-import { endSessions, login, me, register, savePassword, saveProfile } from '../controllers/authController.js';
+import { endSessions, forgotPassword, login, me, register, resetPassword, savePassword, saveProfile } from '../controllers/authController.js';
 import { requireAuth } from '../middleware/auth.js';
-import { createLoginLimiter, createPasswordLimiter, createRegisterLimiter } from '../middleware/rateLimits.js';
+import { createForgotLimiter, createLoginLimiter, createPasswordLimiter, createRegisterLimiter, createResetLimiter } from '../middleware/rateLimits.js';
 import { validate } from '../middleware/validate.js';
-import { loginSchema, passwordSchema, profileSchema, registerSchema } from '../validators/authValidators.js';
+import { forgotPasswordSchema, loginSchema, passwordSchema, profileSchema, registerSchema, resetPasswordSchema } from '../validators/authValidators.js';
 
 export function createAuthRouter(env) {
   const router = Router();
   router.post('/register', createRegisterLimiter(), validate(registerSchema), register(env));
   router.post('/login', createLoginLimiter(), validate(loginSchema), login(env));
+  router.post('/forgot-password', createForgotLimiter(), validate(forgotPasswordSchema), forgotPassword(env));
+  router.post('/reset-password', createResetLimiter(), validate(resetPasswordSchema), resetPassword);
   // Accounts with a temporary password can reach only these two.
   const pending = requireAuth(env, { allowTemporaryPassword: true });
   router.get('/me', pending, me);

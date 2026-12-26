@@ -57,6 +57,7 @@ const LABELS = {
   'user.deactivated': 'Konto deaktiviert',
   'user.passwordReset': 'Passwort zurückgesetzt',
   'user.passwordChanged': 'Passwort geändert',
+  'user.passwordRecovered': 'Passwort per E-Mail zurückgesetzt',
   'user.sessionsEnded': 'Andere Sitzungen beendet',
   'settings.updated': 'Einstellungen geändert',
   // Languages and page sizes

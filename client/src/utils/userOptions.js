@@ -2,7 +2,7 @@
 export const USER_ROLES = ['inspector', 'technician', 'admin'];
 export const AUDIT_ACTIONS = [
   'user.registered', 'user.created', 'user.updated', 'user.roleChanged', 'user.activated', 'user.deactivated',
-  'user.passwordReset', 'user.passwordChanged', 'user.sessionsEnded', 'settings.updated',
+  'user.passwordReset', 'user.passwordChanged', 'user.passwordRecovered', 'user.sessionsEnded', 'settings.updated',
 ];
 export const LANGUAGES = ['de'];
 export const PAGE_SIZES = [10, 25, 50];

@@ -27,6 +27,7 @@ export default function LoginPage() {
     >
       <Field label="E-Mail-Adresse" type="email" autoComplete="email" {...form.field('email')} />
       <Field label="Passwort" type="password" autoComplete="current-password" {...form.field('password')} />
+      <p className="text-right text-sm"><Link to="/forgot-password" className="font-semibold text-navy-800 underline">Passwort vergessen?</Link></p>
     </AuthCard>
   );
 }

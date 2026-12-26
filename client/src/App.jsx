@@ -6,6 +6,7 @@ import BoatDetailPage from './pages/BoatDetailPage.jsx';
 import BoatFormPage from './pages/BoatFormPage.jsx';
 import BoatsPage from './pages/BoatsPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import InspectionPage from './pages/InspectionPage.jsx';
 import InspectionsPage from './pages/InspectionsPage.jsx';
 import IssuePage from './pages/IssuePage.jsx';
@@ -15,6 +16,7 @@ import NewInspectionPage from './pages/NewInspectionPage.jsx';
 import NewUserPage from './pages/NewUserPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import SystemStatusPage from './pages/SystemStatusPage.jsx';
 import UserPage from './pages/UserPage.jsx';
@@ -28,7 +30,12 @@ export default function App() {
         <Route element={<PublicLayout />}>
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
+          <Route path="forgot-password" element={<ForgotPasswordPage />} />
         </Route>
+      </Route>
+      {/* Not guest-only: the emailed link must also work while someone is signed in. */}
+      <Route element={<PublicLayout />}>
+        <Route path="reset-password" element={<ResetPasswordPage />} />
       </Route>
       <Route element={<RequireAuth />}>
         <Route path="dashboard" element={<DashboardPage />} />

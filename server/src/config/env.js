@@ -22,6 +22,14 @@ const schema = z.object({
   // Used only by "npm run seed", which checks their strength.
   SEED_ADMIN_PASSWORD: z.string().default(''),
   SEED_INSPECTOR_PASSWORD: z.string().default(''),
+  // Mail server for password reset links. Without it, that feature answers 503.
+  SMTP_HOST: z.string().trim().default(''),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),
+  SMTP_USER: z.string().trim().default(''),
+  SMTP_PASSWORD: z.string().default(''),
+  MAIL_FROM: z.string().trim().default(''),
+  // Set by Vercel itself.
+  VERCEL: z.string().default(''),
   AI_PROVIDER: z.enum(['demo']).default('demo'),
 });
 

@@ -25,6 +25,14 @@ export const registerSchema = z.object({
   password: newPassword,
 });
 
+export const forgotPasswordSchema = z.object({ email });
+
+const INVALID_LINK = 'Der Link ist ungültig oder unvollständig';
+export const resetPasswordSchema = z.object({
+  token: z.string(INVALID_LINK).regex(/^[a-f0-9]{24}\.[\w-]{43}$/, INVALID_LINK),
+  newPassword,
+});
+
 export const loginSchema = z.object({
   email,
   password: z.string('Geben Sie Ihr Passwort ein').min(1, 'Geben Sie Ihr Passwort ein').max(200, 'Das Passwort ist zu lang'),
