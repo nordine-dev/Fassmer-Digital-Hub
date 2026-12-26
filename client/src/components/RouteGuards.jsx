@@ -4,6 +4,7 @@ import ForbiddenPage from '../pages/ForbiddenPage.jsx';
 import ForcedPasswordPage from '../pages/ForcedPasswordPage.jsx';
 import { can } from '../utils/permissions.js';
 import AppLayout from './layout/AppLayout.jsx';
+import DemoNotice from './layout/DemoNotice.jsx';
 import PublicLayout from './layout/PublicLayout.jsx';
 import Alert from './ui/Alert.jsx';
 import Button from './ui/Button.jsx';
@@ -16,16 +17,19 @@ export function RequireAuth() {
   if (status === 'loading') return <Loading label="Anmeldung wird geprüft" />;
   if (status === 'error') {
     return (
-      <div className="mx-auto max-w-lg space-y-4 px-4 py-20">
-        <Alert>Der Server kann Ihre Anmeldung derzeit nicht bestätigen.</Alert>
-        <div className="flex gap-3">
-          <Button onClick={restoreSession}>Erneut versuchen</Button>
-          <Button variant="secondary" onClick={logout}>Abmelden</Button>
+      <>
+        <DemoNotice />
+        <div className="mx-auto max-w-lg space-y-4 px-4 py-20">
+          <Alert>Der Server kann Ihre Anmeldung derzeit nicht bestätigen.</Alert>
+          <div className="flex gap-3">
+            <Button onClick={restoreSession}>Erneut versuchen</Button>
+            <Button variant="secondary" onClick={logout}>Abmelden</Button>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
-  if (user?.mustChangePassword) return <ForcedPasswordPage />;
+  if (user?.mustChangePassword) return <><DemoNotice /><ForcedPasswordPage /></>;
   return user ? <AppLayout /> : <Navigate to="/login" replace state={signedOut ? null : { from: location }} />;
 }
 

@@ -2,6 +2,7 @@ import { Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Brand from './Brand.jsx';
+import DemoNotice from './DemoNotice.jsx';
 import Sidebar from './Sidebar.jsx';
 
 export default function AppLayout() {
@@ -16,6 +17,7 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen lg:pl-64">
+      <DemoNotice />
       <aside className="fixed inset-y-0 left-0 hidden w-64 lg:block">
         <Sidebar />
       </aside>

@@ -1,10 +1,12 @@
 import { Link, Outlet } from 'react-router-dom';
 import Brand from './Brand.jsx';
+import DemoNotice from './DemoNotice.jsx';
 
 /** Frame for pages that are visible without signing in. */
 export default function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col">
+      <DemoNotice />
       <header className="border-b-4 border-accent bg-navy-900 px-4 py-5 text-white sm:px-8">
         <Link to="/" className="inline-block">
           <Brand />
