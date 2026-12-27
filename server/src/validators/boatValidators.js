@@ -16,6 +16,8 @@ export const boatSchema = z.object({
     .min(1950, 'Das Baujahr muss 1950 oder später sein')
     .refine((year) => year <= new Date().getFullYear() + 1, 'Das Baujahr liegt zu weit in der Zukunft'),
   status: z.enum(BOAT_STATUSES, 'Wählen Sie einen Status'),
+  // Base64. null removes the photo, a missing value keeps it.
+  photo: z.base64('Die Datei konnte nicht gelesen werden').min(1, 'Wählen Sie eine Datei').max(410_000, 'Das Foto darf höchstens 300 KB groß sein').nullable().optional(),
 });
 
 export const boatIdSchema = z.object({ id: z.string().regex(/^[a-f\d]{24}$/i, 'Ungültige Boots-ID') });

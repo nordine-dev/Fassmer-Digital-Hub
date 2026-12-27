@@ -106,6 +106,8 @@ Eine spätere Änderung dieser Variablen ändert die Passwörter bestehender Kon
 | Eigenes Profil und Passwort ändern | Ja | Ja | Ja |
 | Benutzer, Rollen, Systemeinstellungen, Änderungsprotokoll | Nein | Nein | Ja |
 
+**Fotos von Booten:** Beim Anlegen und Bearbeiten lässt sich ein eigenes Foto auswählen. Der Browser verkleinert es vor dem Senden auf höchstens 300 KB. Ohne eigenes Foto erscheint ein Beispielfoto für den Bootstyp. Listen und Seiten von Prüfungen und Mängeln zeigen immer das Beispielfoto.
+
 **Zuweisung von Booten:** Ein Boot ohne Zuweisung sehen alle Prüfer. Sobald jemand zugewiesen ist, sehen es nur noch diese Personen und die Administration. Das gilt auch für Prüfungen und Mängel des Bootes. Eigene Prüfungen und selbst gemeldete Mängel bleiben immer sichtbar.
 
 Die Regeln stehen an drei Stellen: je Adresse in `server/src/routes/index.js`, je Datensatz in `server/src/services/accessService.js` und für die Anzeige in `client/src/utils/permissions.js`. Entscheidend ist immer der Server.

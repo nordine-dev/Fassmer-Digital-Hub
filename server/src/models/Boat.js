@@ -26,9 +26,21 @@ const boatSchema = new mongoose.Schema(
     status: { type: String, enum: BOAT_STATUSES, default: 'In service', index: true },
     // While empty, every inspector sees the boat. Otherwise only these inspectors and admins do.
     assignedInspectors: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: [] },
+    // Loaded only on request, because of its size.
+    photo: { type: new mongoose.Schema({ data: Buffer, contentType: String }, { _id: false }), default: null, select: false },
+    photoUpdatedAt: { type: Date, default: null },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+    // A boat that was just saved still holds its photo. Answers never include it.
+    toJSON: {
+      transform: (_doc, boat) => {
+        delete boat.photo;
+        return boat;
+      },
+    },
+  },
 );
 
 export const Boat = mongoose.model('Boat', boatSchema);

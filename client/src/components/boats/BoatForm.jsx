@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { BOAT_STATUSES, BOAT_TYPES } from '../../utils/boatOptions.js';
 import { useForm } from '../../utils/useForm.js';
 import { validateBoat } from '../../utils/validation.js';
@@ -5,13 +6,17 @@ import Alert from '../ui/Alert.jsx';
 import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
 import Field from '../ui/Field.jsx';
+import BoatPhotoField from './BoatPhotoField.jsx';
 
 const EMPTY = { name: '', identificationNumber: '', type: '', manufacturer: '', yearOfManufacture: '', status: 'In service' };
 
 export default function BoatForm({ boat = EMPTY, submitLabel, cancelTo, onSave }) {
   const initial = Object.fromEntries(Object.keys(EMPTY).map((key) => [key, String(boat[key])]));
+  // undefined keeps the stored photo, null removes it, a text is a new photo.
+  const [photo, setPhoto] = useState(undefined);
+  const [preparing, setPreparing] = useState(false);
   const { field, onSubmit, formError, busy } = useForm(initial, validateBoat, (values) =>
-    onSave({ ...values, yearOfManufacture: Number(values.yearOfManufacture) }),
+    onSave({ ...values, yearOfManufacture: Number(values.yearOfManufacture), ...(photo !== undefined && { photo }) }),
   );
   return (
     <Card className="mt-6">
@@ -25,9 +30,10 @@ export default function BoatForm({ boat = EMPTY, submitLabel, cancelTo, onSave }
           <Field label="Baujahr" inputMode="numeric" maxLength={4} {...field('yearOfManufacture')} />
           <Field label="Status" options={BOAT_STATUSES} {...field('status')} />
         </div>
+        <BoatPhotoField boat={boat} photo={photo} onChange={setPhoto} preparing={preparing} onPreparing={setPreparing} />
         <div className="flex justify-end gap-3">
           <Button variant="secondary" to={cancelTo}>Abbrechen</Button>
-          <Button type="submit" disabled={busy}>{busy ? 'Wird gespeichert' : submitLabel}</Button>
+          <Button type="submit" disabled={busy || preparing}>{busy ? 'Wird gespeichert' : submitLabel}</Button>
         </div>
       </form>
     </Card>

@@ -1,6 +1,7 @@
 import { Boat, Inspection, MaintenanceIssue } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { escapeRegex } from '../utils/escapeRegex.js';
+import { readBoatPhoto } from '../utils/logoFile.js';
 import { boatScope } from './accessService.js';
 import { requireAssignable } from './userService.js';
 
@@ -23,11 +24,21 @@ export async function getBoat(id, user) {
   return boat;
 }
 
-export const createBoat = (data, user) => Boat.create({ ...data, createdBy: user._id });
+/** Without a photo in the data, the stored one stays as it is. */
+const toFields = ({ photo, ...data }) =>
+  photo === undefined ? data : { ...data, photo: photo && readBoatPhoto(photo), photoUpdatedAt: photo ? new Date() : null };
+
+export async function getBoatPhoto(id, user) {
+  const boat = await Boat.findOne({ _id: id, ...boatScope(user) }).select('+photo');
+  if (!boat?.photo) throw new AppError(404, 'Foto nicht gefunden');
+  return boat.photo;
+}
+
+export const createBoat = async (data, user) => Boat.create({ ...toFields(data), createdBy: user._id });
 
 export async function updateBoat(id, data, user) {
   const boat = await getBoat(id, user);
-  boat.set(data);
+  boat.set(toFields(data));
   return boat.save();
 }
 

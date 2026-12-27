@@ -16,8 +16,8 @@ const COLUMNS = [
 export default function BoatTable({ boats }) {
   return (
     <>
-      <DataList rows={boats} columns={COLUMNS} linkTo={(boat) => `/boats/${boat._id}`} renderPhoto={(boat, className) => <BoatPhoto type={boat.type} className={className} />} />
-      <PhotoNote />
+      <DataList rows={boats} columns={COLUMNS} linkTo={(boat) => `/boats/${boat._id}`} renderPhoto={(boat, className) => <BoatPhoto boat={boat} className={className} />} />
+      {boats.some((boat) => boat.photoUpdatedAt) ? <PhotoNote>Boote ohne eigenes Foto zeigen ein Beispielfoto für den Bootstyp.</PhotoNote> : <PhotoNote />}
     </>
   );
 }

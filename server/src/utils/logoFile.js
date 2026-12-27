@@ -5,8 +5,8 @@ export const MAX_LOGO_BYTES = 300 * 1024;
 const MAX_SIDE = 2000;
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const CHANNELS = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
-const reject = (message) => {
-  throw new AppError(400, message, [{ field: 'data', message }]);
+const reject = (message, field) => {
+  throw new AppError(400, message, [{ field, message }]);
 };
 
 // The PDF library decodes PNG files asynchronously and would crash the server on a damaged one,
@@ -59,11 +59,14 @@ function isValidJpeg(file) {
 }
 
 /** Checks the content itself, not the name or type claimed by the browser. */
-export function readLogo(base64) {
+function readPicture(base64, field, tooLarge) {
   const data = Buffer.from(base64, 'base64');
-  if (data.length > MAX_LOGO_BYTES) reject('Das Logo darf höchstens 300 KB groß sein');
+  if (data.length > MAX_LOGO_BYTES) reject(tooLarge, field);
   if (data.subarray(0, 8).equals(PNG)) {
     if (isValidPng(data)) return { data, contentType: 'image/png' };
   } else if (isValidJpeg(data)) return { data, contentType: 'image/jpeg' };
-  return reject('Verwenden Sie eine PNG- oder JPEG-Datei mit höchstens 2000 × 2000 Pixeln (PNG mit 8 Bit, ohne Interlacing)');
+  return reject('Verwenden Sie eine PNG- oder JPEG-Datei mit höchstens 2000 × 2000 Pixeln (PNG mit 8 Bit, ohne Interlacing)', field);
 }
+
+export const readLogo = (base64) => readPicture(base64, 'data', 'Das Logo darf höchstens 300 KB groß sein');
+export const readBoatPhoto = (base64) => readPicture(base64, 'photo', 'Das Foto darf höchstens 300 KB groß sein');

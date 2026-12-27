@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Boat, MaintenanceIssue } from '../../src/models/index.js';
+import { createPng } from '../helpers/png.js';
 import { buildApp, clearTestDatabase, closeTestDatabase, createUser, openTestDatabase } from '../helpers/testDatabase.js';
 
 const boat = {
@@ -52,6 +53,33 @@ describe('boats API', () => {
     const read = await call('get', `/${created._id}`);
     expect(read.body.boat).toMatchObject({ name: 'Umbenannt', status: 'Retired', createdBy: { name: 'Test inspector' } });
     expect(JSON.stringify(read.body)).not.toMatch(/passwordHash|email/);
+  });
+
+  it('stores, serves, keeps and removes a photo', async () => {
+    const file = createPng();
+    const bad = await call('post', '').send({ ...boat, photo: Buffer.from('<svg/>').toString('base64') });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error.details[0].field).toBe('photo');
+    expect(await Boat.countDocuments()).toBe(0);
+
+    const created = await add({ photo: file.toString('base64') });
+    expect(created).not.toHaveProperty('photo');
+    expect(created.photoUpdatedAt).toBeTruthy();
+    const url = `/${created._id}`;
+    const served = await call('get', `${url}/photo`);
+    expect(served.headers['content-type']).toBe('image/png');
+    expect(served.body.equals(file)).toBe(true);
+    expect((await request(app).get(`/api/boats${url}/photo`)).status).toBe(401);
+    expect((await call('get', '')).body.boats[0]).not.toHaveProperty('photo');
+
+    await call('put', url).send({ ...boat, name: 'Umbenannt' }); // no photo in the data keeps it
+    expect((await call('get', `${url}/photo`)).status).toBe(200);
+    // Inspectors without access to the boat do not get its photo either.
+    await Boat.updateOne({ _id: created._id }, { assignedInspectors: [admin.user._id] });
+    expect((await call('get', `${url}/photo`)).status).toBe(404);
+    const removed = await call('put', url, admin).send({ ...boat, photo: null });
+    expect(removed.body.boat.photoUpdatedAt).toBeNull();
+    expect((await call('get', `${url}/photo`, admin)).status).toBe(404);
   });
 
   it('rejects invalid and duplicate boats', async () => {
