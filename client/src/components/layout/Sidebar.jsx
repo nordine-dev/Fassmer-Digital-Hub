@@ -22,17 +22,17 @@ export default function Sidebar({ onNavigate }) {
   const { user, logout } = useAuth();
   return (
     <div className="flex h-full flex-col bg-navy-900 text-white">
-      <div className="px-5 py-6">
+      <div className="px-5 pt-6 pb-5 [@media(max-height:40rem)]:py-3">
         <Brand />
       </div>
-      <nav aria-label="Hauptmenü" className="flex-1 space-y-1 overflow-y-auto px-3 py-1">
+      <nav aria-label="Hauptmenü" className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-3 py-1 [scrollbar-width:none]">
         {NAV_ITEMS.filter(({ area }) => !area || can(user, area)).map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+              `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors pointer-coarse:min-h-11 [@media(max-height:40rem)]:py-2 ${
                 isActive ? 'bg-white/12 text-white [&>svg]:text-accent' : 'text-navy-200 hover:bg-white/6 hover:text-white'
               }`
             }
@@ -42,7 +42,7 @@ export default function Sidebar({ onNavigate }) {
           </NavLink>
         ))}
       </nav>
-      <div className="flex items-center gap-3 border-t border-navy-800 px-5 py-4">
+      <div className="flex items-center gap-3 border-t border-navy-800 px-5 py-4 [@media(max-height:40rem)]:py-2.5">
         <Link to="/settings/profil" onClick={onNavigate} title="Mein Profil" className="group flex min-w-0 flex-1 items-center gap-3">
           {user && <UserAvatar user={user} className="size-9 text-xs ring-2 ring-white/20" />}
           <span className="min-w-0">
@@ -50,11 +50,11 @@ export default function Sidebar({ onNavigate }) {
             <span className="block text-xs text-navy-300">{label(user?.role)}</span>
           </span>
         </Link>
-        <button type="button" onClick={logout} aria-label="Abmelden" title="Abmelden" className="rounded-md p-2 text-navy-200 hover:bg-navy-800 hover:text-white">
+        <button type="button" onClick={logout} aria-label="Abmelden" title="Abmelden" className="rounded-md p-2 text-navy-200 pointer-coarse:p-3.5 hover:bg-navy-800 hover:text-white">
           <LogOut size={18} aria-hidden="true" />
         </button>
       </div>
-      <p className="border-t border-navy-800 px-5 py-4 text-xs leading-relaxed text-navy-300">
+      <p className="border-t border-navy-800 px-5 py-4 text-xs leading-relaxed text-navy-300 [@media(max-height:40rem)]:hidden">
         Kein offizielles Fassmer-Produkt.
       </p>
     </div>

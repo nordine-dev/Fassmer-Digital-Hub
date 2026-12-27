@@ -25,6 +25,8 @@
 @layer base {
   body {
     @apply bg-navy-50 text-navy-900 antialiased;
+    overflow-wrap: anywhere; /* long names and addresses never widen the page */
+    -webkit-text-size-adjust: 100%;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-sky-500;

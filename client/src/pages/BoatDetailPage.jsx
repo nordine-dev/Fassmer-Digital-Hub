@@ -58,7 +58,7 @@ export default function BoatDetailPage() {
         <>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-semibold break-words">{boat.name}</h1>
+              <h1 className="text-2xl font-semibold wrap-anywhere">{boat.name}</h1>
               <StatusBadge tone={STATUS_TONES[boat.status]}>{label(boat.status)}</StatusBadge>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -73,16 +73,16 @@ export default function BoatDetailPage() {
               )}
             </div>
           </div>
-          <Card className="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-[24rem_1fr] lg:items-center">
+          <Card className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center">
             <figure>
               <BoatPhoto boat={boat} className="aspect-3/2 w-full rounded-lg" />
               <figcaption className="mt-2 text-xs text-navy-600">{boat.photoUpdatedAt ? 'Foto dieses Bootes' : `Beispielfoto für den Bootstyp${photo ? `. Foto: ${photo.credit}` : ''}`}</figcaption>
             </figure>
-            <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:gap-x-8 sm:gap-y-6">
               {details.map(([term, value]) => (
                 <div key={term}>
                   <dt className="text-xs font-medium text-navy-600">{term}</dt>
-                  <dd className="mt-1 font-medium break-words">{value}</dd>
+                  <dd className="mt-1 font-medium wrap-anywhere">{value}</dd>
                 </div>
               ))}
             </dl>

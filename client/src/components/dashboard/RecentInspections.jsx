@@ -9,7 +9,7 @@ export default function RecentInspections({ inspections }) {
       {inspections.map((inspection) => (
         <li key={inspection._id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
           <div className="min-w-0">
-            <Link to={`/inspections/${inspection._id}`} className="font-semibold break-words text-navy-800 hover:underline">{inspection.boatSnapshot.name}</Link>
+            <Link to={`/inspections/${inspection._id}`} className="font-semibold wrap-anywhere text-navy-800 hover:underline">{inspection.boatSnapshot.name}</Link>
             <p className="text-xs text-navy-600">{inspection.inspectorName}, aktualisiert am {formatDate(inspection.updatedAt)}</p>
           </div>
           <InspectionBadge inspection={inspection} />

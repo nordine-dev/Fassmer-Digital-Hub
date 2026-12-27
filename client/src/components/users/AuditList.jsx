@@ -17,14 +17,14 @@ export default function AuditList({ entries }) {
       {entries.map((entry) => (
         <li key={entry._id} className="px-5 py-4 text-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <span className="min-w-0 break-words"><span className="font-semibold">{label(entry.action)}</span>{entry.targetName && `: ${entry.targetName}`}</span>
+            <span className="min-w-0 wrap-anywhere"><span className="font-semibold">{label(entry.action)}</span>{entry.targetName && `: ${entry.targetName}`}</span>
             <span className="text-xs text-navy-600">{formatDateTime(entry.createdAt)} von {entry.actorName}</span>
           </div>
           {entry.changes.length > 0 && (
             <ul className="mt-1.5 space-y-0.5 text-navy-600">
               {entry.changes.map((change) => {
                 const field = change.field.split('.').at(-1);
-                return <li key={change.field} className="break-words">{FIELDS[field] ?? field}: {show(field, change.from)} → {show(field, change.to)}</li>;
+                return <li key={change.field} className="wrap-anywhere">{FIELDS[field] ?? field}: {show(field, change.from)} → {show(field, change.to)}</li>;
               })}
             </ul>
           )}

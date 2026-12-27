@@ -6,10 +6,10 @@ import Button from './ui/Button.jsx';
 export default function AuthCard({ title, intro, submitLabel, form, footer, children }) {
   return (
     <div className="mx-auto grid max-w-5xl overflow-hidden rounded-xl bg-white shadow-lift md:grid-cols-2">
-      <div className="relative flex flex-col justify-end overflow-hidden bg-navy-900 px-6 pt-48 pb-10 text-white sm:px-10 md:min-h-[36rem]">
+      <div className="relative flex flex-col justify-end overflow-hidden bg-navy-900 px-6 pt-28 pb-8 sm:pt-48 sm:pb-10 text-white sm:px-10 md:min-h-[36rem]">
         {heroUrl && <img src={heroUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />}
         <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-navy-900 from-35% to-navy-900/10" />
-        <p className="relative text-3xl leading-tight font-semibold tracking-tight lg:text-4xl">Sicherheit auf See beginnt mit der Prüfung.</p>
+        <p className="relative text-2xl leading-tight sm:text-3xl font-semibold tracking-tight lg:text-4xl">Sicherheit auf See beginnt mit der Prüfung.</p>
         <div aria-hidden="true" className="relative mt-5 h-1 w-12 rounded-full bg-accent" />
         <p className="relative mt-5 text-navy-100">Rettungsboote prüfen, Mängel erfassen und die Instandhaltung im Blick behalten.</p>
       </div>

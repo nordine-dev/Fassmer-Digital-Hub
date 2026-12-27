@@ -11,8 +11,17 @@ export default function AppLayout() {
   useEffect(() => {
     if (!menuOpen) return undefined;
     const closeOnEscape = (event) => event.key === 'Escape' && setMenuOpen(false);
+    // Above this width the menu is always visible, for example after turning a tablet.
+    const wide = window.matchMedia?.('(min-width: 64rem)');
+    const closeOnWide = (event) => event.matches && setMenuOpen(false);
     window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
+    wide?.addEventListener('change', closeOnWide);
+    document.body.style.overflow = 'hidden'; // the page behind the menu stays still
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape);
+      wide?.removeEventListener('change', closeOnWide);
+      document.body.style.overflow = '';
+    };
   }, [menuOpen]);
 
   return (
@@ -22,8 +31,8 @@ export default function AppLayout() {
         <Sidebar />
       </aside>
 
-      <header className="flex items-center gap-3 bg-navy-900 px-4 py-3 text-white lg:hidden">
-        <button type="button" onClick={() => setMenuOpen(true)} aria-label="Menü öffnen" aria-expanded={menuOpen} className="rounded-md p-2 hover:bg-navy-800">
+      <header className="sticky top-0 z-30 flex items-center gap-2 bg-navy-900 px-2 py-2 text-white shadow-md lg:hidden">
+        <button type="button" onClick={() => setMenuOpen(true)} aria-label="Menü öffnen" aria-expanded={menuOpen} className="rounded-md p-3 hover:bg-navy-800">
           <Menu size={22} aria-hidden="true" />
         </button>
         <Brand />
@@ -32,16 +41,16 @@ export default function AppLayout() {
       {menuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menü">
           <div className="absolute inset-0 bg-navy-900/60" onClick={() => setMenuOpen(false)} />
-          <div className="relative h-full w-64">
+          <div className="relative h-dvh w-72 max-w-[85vw]">
             <Sidebar onNavigate={() => setMenuOpen(false)} />
-            <button type="button" autoFocus onClick={() => setMenuOpen(false)} aria-label="Menü schließen" className="absolute right-2 top-2 rounded-md p-2 text-white hover:bg-navy-800">
+            <button type="button" autoFocus onClick={() => setMenuOpen(false)} aria-label="Menü schließen" className="absolute right-2 top-4 rounded-md [@media(max-height:30rem)]:top-1 p-3 text-white hover:bg-navy-800">
               <X size={20} aria-hidden="true" />
             </button>
           </div>
         </div>
       )}
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8 2xl:max-w-7xl">
         <Outlet />
       </main>
     </div>

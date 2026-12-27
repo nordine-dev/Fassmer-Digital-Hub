@@ -17,7 +17,7 @@ export default function ConfirmDialog({ open, title, children, confirmLabel, con
         {children}
         {error && <Alert>{error}</Alert>}
       </div>
-      <div className="flex justify-end gap-3">
+      <div className="flex flex-wrap justify-end gap-3">
         <Button variant="secondary" onClick={onCancel} disabled={busy}>Abbrechen</Button>
         <Button variant={confirmVariant} onClick={onConfirm} disabled={busy}>{confirmLabel}</Button>
       </div>

@@ -5,7 +5,7 @@ export default function DetailList({ items }) {
       {items.map(([term, value]) => (
         <div key={term} className="min-w-0">
           <dt className="text-xs font-medium text-navy-600">{term}</dt>
-          <dd className="mt-1 font-medium break-words">{value}</dd>
+          <dd className="mt-1 font-medium wrap-anywhere">{value}</dd>
         </div>
       ))}
     </dl>

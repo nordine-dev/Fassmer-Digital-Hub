@@ -1,57 +1,64 @@
 import { Link } from 'react-router-dom';
 
+const PHOTO = 'h-12 w-18 max-w-none shrink-0 rounded-md';
+// A list narrower than this leaves out the "minor" columns. The record's own page shows them.
+const cell = (column) => (column.minor ? 'hidden @min-[58rem]:table-cell' : '');
+
 /**
- * Records as a table where there is room, and as cards where there is not.
+ * Records as a table, and on phones as a simple list, one record below the other.
  * The switch depends on the list's own width, so it also fits beside the sidebar.
- * The first column links to the record; a column marked "badge" sits in the card's corner.
+ * The first column links to the record; a column marked "badge" stands beside the title on phones.
  * With renderPhoto(row, className), each record also shows a picture.
- * With smallPhoto, the table shows it smaller, for lists with many columns.
- * @param {{ heading: string, render: (row: any) => any, badge?: boolean, nowrap?: boolean }[]} columns
+ * @param {{ heading: string, render: (row: any) => any, badge?: boolean, nowrap?: boolean, minor?: boolean }[]} columns
  */
-export default function DataList({ rows, columns, linkTo, renderPhoto, smallPhoto = false }) {
+export default function DataList({ rows, columns, linkTo, renderPhoto }) {
   const [title, ...others] = columns;
   const badge = others.find((column) => column.badge);
   const details = others.filter((column) => !column.badge);
   return (
     <div className="@container">
-      <table className="hidden w-full text-left text-sm @4xl:table">
-        <thead className="border-b border-navy-100 bg-navy-50/60 text-xs text-navy-600">
-          <tr>
-            {renderPhoto && <th scope="col" className="py-3 pl-5 font-semibold">Foto</th>}
-            {columns.map(({ heading }) => (
-              <th key={heading} scope="col" className="whitespace-nowrap px-5 py-3 font-semibold">{heading}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-navy-100">
-          {rows.map((row) => (
-            <tr key={row._id} className="transition-colors hover:bg-navy-50/70">
-              {renderPhoto && <td className={`py-3 pl-5 ${smallPhoto ? 'w-23' : 'w-32'}`}>{renderPhoto(row, smallPhoto ? 'h-12 w-18 rounded-md' : 'h-18 w-27 rounded-lg')}</td>}
-              <td className="px-5 py-4 break-words">
-                <Link to={linkTo(row)} className="font-semibold text-navy-800 hover:underline">{title.render(row)}</Link>
-              </td>
-              {others.map((column) => (
-                <td key={column.heading} className={`px-5 py-4 tabular-nums ${column.nowrap ? 'whitespace-nowrap' : ''}`}>{column.render(row)}</td>
+      <div className="hidden overflow-x-auto @2xl:block">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-navy-100 bg-navy-50/60 text-xs text-navy-600">
+            <tr>
+              {renderPhoto && <th scope="col" className="w-23 py-3 pl-4 font-semibold whitespace-nowrap">Foto</th>}
+              {columns.map((column) => (
+                <th key={column.heading} scope="col" className={`px-3 py-3 font-semibold whitespace-nowrap first:pl-5 last:pr-5 ${cell(column)}`}>{column.heading}</th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-navy-100">
+            {rows.map((row) => (
+              <tr key={row._id} className="transition-colors hover:bg-navy-50/70">
+                {renderPhoto && <td className="w-23 py-3 pl-4">{renderPhoto(row, PHOTO)}</td>}
+                <td className="min-w-36 px-3 py-3 wrap-anywhere first:pl-5">
+                  <Link to={linkTo(row)} className="font-semibold text-navy-800 hover:underline">{title.render(row)}</Link>
+                </td>
+                {others.map((column) => (
+                  <td key={column.heading} className={`px-3 py-3 tabular-nums last:pr-5 ${column.nowrap ? 'whitespace-nowrap' : 'min-w-26'} ${cell(column)}`}>{column.render(row)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-      <ul className="grid gap-px bg-navy-100 @xl:grid-cols-2 @4xl:hidden">
+      <ul className="divide-y divide-navy-100 @2xl:hidden">
         {rows.map((row) => (
-          <li key={row._id} className="relative bg-white p-5 last:odd:col-span-full hover:bg-navy-50">
-            {renderPhoto?.(row, 'mb-4 aspect-3/2 w-full rounded-lg')}
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              {/* The stretched link makes the whole card a tap target. */}
-              <Link to={linkTo(row)} className="min-w-0 font-semibold break-words text-navy-800 after:absolute after:inset-0">{title.render(row)}</Link>
-              {badge?.render(row)}
+          <li key={row._id} className="relative p-4 hover:bg-navy-50">
+            <div className="flex items-start gap-3">
+              {renderPhoto?.(row, PHOTO)}
+              <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+                {/* The stretched link makes the whole entry a tap target. */}
+                <Link to={linkTo(row)} className="min-w-0 font-semibold wrap-anywhere text-navy-800 after:absolute after:inset-0">{title.render(row)}</Link>
+                {badge?.render(row)}
+              </div>
             </div>
-            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+            <dl className="mt-3 space-y-1.5 text-sm">
               {details.map((column) => (
-                <div key={column.heading} className="min-w-0">
-                  <dt className="text-xs text-navy-600">{column.heading}</dt>
-                  <dd className="mt-0.5 break-words">{column.render(row)}</dd>
+                <div key={column.heading} className="flex justify-between gap-4">
+                  <dt className="shrink-0 text-navy-600">{column.heading}</dt>
+                  <dd className="min-w-0 text-right wrap-anywhere">{column.render(row)}</dd>
                 </div>
               ))}
             </dl>

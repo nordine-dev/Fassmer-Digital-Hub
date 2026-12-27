@@ -8,11 +8,11 @@ const TONES = {
   neutral: { icon: CircleDashed, style: 'bg-navy-50 text-navy-700 ring-navy-200' },
 };
 
-export default function StatusBadge({ tone = 'neutral', children }) {
+export default function StatusBadge({ tone = 'neutral', wrap = false, children }) {
   const { icon: Icon, style } = TONES[tone];
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${style}`}>
-      <Icon size={14} aria-hidden="true" />
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${wrap ? 'max-w-44 text-left wrap-break-word' : 'whitespace-nowrap'} ${style}`}>
+      <Icon size={14} aria-hidden="true" className="shrink-0" />
       {children}
     </span>
   );

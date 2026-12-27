@@ -18,7 +18,7 @@ export default function IssueHistory({ issue }) {
             <StatusBadge tone={TONES[event.type]}>{label(event.type)}</StatusBadge>
             <span className="text-xs text-navy-600">{formatDateTime(event.at)} von {event.byName}</span>
           </div>
-          <p className="mt-2 text-sm break-words whitespace-pre-line">{event.notes}</p>
+          <p className="mt-2 text-sm wrap-anywhere whitespace-pre-line">{event.notes}</p>
         </li>
       ))}
     </ol>

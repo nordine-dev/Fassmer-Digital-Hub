@@ -21,7 +21,7 @@ export default function BoatForm({ boat = EMPTY, submitLabel, cancelTo, onSave }
   return (
     <form onSubmit={onSubmit} noValidate className="mt-6 space-y-6">
       {formError && <Alert>{formError}</Alert>}
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card>
           <h2 className="font-semibold">Bootsdaten</h2>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">

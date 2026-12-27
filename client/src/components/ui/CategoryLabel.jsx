@@ -16,7 +16,8 @@ export default function CategoryLabel({ category }) {
   return (
     <span className="inline-flex items-center gap-2">
       <Icon size={18} aria-hidden="true" className="shrink-0 text-sky-700" />
-      {label(category)}
+      {/* Fixed texts: columns grow to fit the longest word instead of splitting it. */}
+      <span className="wrap-break-word">{label(category)}</span>
     </span>
   );
 }

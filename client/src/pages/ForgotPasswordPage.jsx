@@ -31,7 +31,7 @@ export default function ForgotPasswordPage() {
       footer={
         <>
           <Link to="/login" className="font-semibold text-navy-800 underline">Zurück zur Anmeldung</Link>
-          {supportContact && <span className="mt-2 block break-words">Hilfe: {supportContact}</span>}
+          {supportContact && <span className="mt-2 block wrap-anywhere">Hilfe: {supportContact}</span>}
         </>
       }
     >

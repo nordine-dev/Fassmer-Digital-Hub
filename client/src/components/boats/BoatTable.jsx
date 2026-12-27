@@ -6,10 +6,10 @@ import BoatPhoto, { PhotoNote } from './BoatPhoto.jsx';
 
 const COLUMNS = [
   { heading: 'Boot', render: (boat) => boat.name },
-  { heading: 'Kennnummer', render: (boat) => boat.identificationNumber, nowrap: true },
+  { heading: 'Kennnummer', render: (boat) => boat.identificationNumber },
   { heading: 'Typ', render: (boat) => label(boat.type), nowrap: true },
-  { heading: 'Hersteller', render: (boat) => boat.manufacturer },
-  { heading: 'Baujahr', render: (boat) => boat.yearOfManufacture },
+  { heading: 'Hersteller', render: (boat) => boat.manufacturer, minor: true },
+  { heading: 'Baujahr', render: (boat) => boat.yearOfManufacture, nowrap: true, minor: true },
   { heading: 'Status', render: (boat) => <StatusBadge tone={STATUS_TONES[boat.status]}>{label(boat.status)}</StatusBadge>, badge: true },
 ];
 

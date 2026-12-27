@@ -44,7 +44,7 @@ function ChecklistItem({ item, index, errors, disabled, onChange }) {
           <Field label="Bemerkung" multiline rows={2} maxLength={2000} value={item.notes} error={notesError} onChange={change('notes')} />
         </div>
       ) : (
-        <button type="button" onClick={() => setNotesOpen(true)} aria-label={`Bemerkung hinzufügen: ${checkLabel(item.label)}`} className="mt-2 inline-flex items-center gap-1.5 py-1 text-sm font-medium text-navy-600 hover:text-navy-900">
+        <button type="button" onClick={() => setNotesOpen(true)} aria-label={`Bemerkung hinzufügen: ${checkLabel(item.label)}`} className="mt-2 inline-flex items-center gap-1.5 py-1 text-sm pointer-coarse:min-h-11 font-medium text-navy-600 hover:text-navy-900">
           <MessageSquarePlus size={15} aria-hidden="true" />
           Bemerkung hinzufügen
         </button>

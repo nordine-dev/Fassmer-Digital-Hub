@@ -20,11 +20,11 @@ export default function InspectionResults({ inspection }) {
                   <StatusBadge tone={RESULT_TONES[item.result]}>{label(item.result)}</StatusBadge>
                 </div>
                 {item.result === 'Problem' && (
-                  <p className="mt-2 text-sm break-words whitespace-pre-line">
+                  <p className="mt-2 text-sm wrap-anywhere whitespace-pre-line">
                     <span className="font-semibold">Schweregrad {label(item.severity)}:</span> {item.problemDescription || 'Noch keine Beschreibung'}
                   </p>
                 )}
-                {item.notes && <p className="mt-2 text-sm break-words whitespace-pre-line text-navy-600"><span className="font-semibold">Bemerkung:</span> {item.notes}</p>}
+                {item.notes && <p className="mt-2 text-sm wrap-anywhere whitespace-pre-line text-navy-600"><span className="font-semibold">Bemerkung:</span> {item.notes}</p>}
               </li>
             ))}
           </ul>
@@ -33,7 +33,7 @@ export default function InspectionResults({ inspection }) {
       {inspection.generalNotes && (
         <Card className="mt-6">
           <h2 className="font-semibold">Allgemeine Bemerkungen</h2>
-          <p className="mt-2 text-sm break-words whitespace-pre-line text-navy-600">{inspection.generalNotes}</p>
+          <p className="mt-2 text-sm wrap-anywhere whitespace-pre-line text-navy-600">{inspection.generalNotes}</p>
         </Card>
       )}
     </>

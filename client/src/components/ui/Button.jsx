@@ -12,7 +12,7 @@ export default function Button({ variant = 'primary', className = '', ...props }
   return (
     <Component
       {...(!props.to && { type: 'button' })}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg border px-4.5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg border px-4.5 py-2.5 text-center text-sm font-semibold transition-colors pointer-coarse:min-h-11 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );

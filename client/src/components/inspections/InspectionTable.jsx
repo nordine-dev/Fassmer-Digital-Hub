@@ -9,11 +9,11 @@ const DATE = { heading: 'Prüfdatum', render: (row) => formatDay(row.inspectionD
 const BOAT = { heading: 'Boot', render: (row) => row.boatSnapshot.name };
 const REST = [
   { heading: 'Prüfer/-in', render: (row) => row.inspectorName },
-  { heading: 'Geprüft', render: ({ counts }) => `${total(counts) - counts.notChecked} von ${total(counts)}`, nowrap: true },
-  { heading: 'Mängel', render: ({ counts }) => counts.problem },
+  { heading: 'Geprüft', render: ({ counts }) => `${total(counts) - counts.notChecked} von ${total(counts)}`, nowrap: true, minor: true },
+  { heading: 'Mängel', render: ({ counts }) => counts.problem, nowrap: true },
   { heading: 'Status', render: (row) => <InspectionBadge inspection={row} />, badge: true },
 ];
-const ID_NUMBER = { heading: 'Kennnummer', render: (row) => row.boatSnapshot.identificationNumber, nowrap: true };
+const ID_NUMBER = { heading: 'Kennnummer', render: (row) => row.boatSnapshot.identificationNumber, minor: true };
 
 /** On a boat's own page the boat columns are left out. */
 export default function InspectionTable({ inspections, showBoat = true }) {
@@ -21,7 +21,7 @@ export default function InspectionTable({ inspections, showBoat = true }) {
   const renderPhoto = showBoat ? (row, className) => <BoatPhoto type={row.boatSnapshot.type} className={className} /> : undefined;
   return (
     <>
-      <DataList rows={inspections} columns={columns} linkTo={(row) => `/inspections/${row._id}`} renderPhoto={renderPhoto} smallPhoto />
+      <DataList rows={inspections} columns={columns} linkTo={(row) => `/inspections/${row._id}`} renderPhoto={renderPhoto} />
       {showBoat && <PhotoNote />}
     </>
   );

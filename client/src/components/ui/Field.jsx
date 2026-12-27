@@ -1,8 +1,9 @@
 import { useId } from 'react';
 import { label } from '../../utils/labels.js';
 
+// On touch screens: larger targets, and 16px text, because iPhones zoom into fields with smaller text.
 export const CONTROL =
-  'w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-navy-900 shadow-xs transition-colors placeholder:text-navy-300 hover:border-navy-300 focus:border-chart-2 focus:outline-3 focus:outline-offset-0 focus:outline-chart-2/25';
+  'w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-navy-900 shadow-xs pointer-coarse:min-h-11 pointer-coarse:text-base transition-colors placeholder:text-navy-300 hover:border-navy-300 focus:border-chart-2 focus:outline-3 focus:outline-offset-0 focus:outline-chart-2/25';
 
 /** Labelled input, a select when options are given, or a text area when multiline, with an accessible error message. */
 export default function Field({ label: caption, error, hint, options, multiline, placeholder, ...props }) {

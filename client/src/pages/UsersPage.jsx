@@ -16,8 +16,8 @@ const COLUMNS = [
   { heading: 'Name', render: (user) => <span className="inline-flex items-center gap-3"><UserAvatar user={user} />{user.name}</span> },
   { heading: 'E-Mail-Adresse', render: (user) => <span className="break-all">{user.email}</span> },
   { heading: 'Rolle', render: (user) => <RoleLabel role={user.role} />, nowrap: true },
-  { heading: 'Angelegt am', render: (user) => formatDate(user.createdAt), nowrap: true },
-  { heading: 'Letzte Anmeldung', render: (user) => (user.lastLoginAt ? formatDate(user.lastLoginAt) : 'Unbekannt'), nowrap: true },
+  { heading: 'Angelegt am', render: (user) => formatDate(user.createdAt), nowrap: true, minor: true },
+  { heading: 'Letzte Anmeldung', render: (user) => (user.lastLoginAt ? formatDate(user.lastLoginAt) : 'Unbekannt'), nowrap: true, minor: true },
   { heading: 'Status', render: (user) => <UserStatusBadge user={user} />, badge: true },
 ];
 

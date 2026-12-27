@@ -23,7 +23,7 @@ export default function SearchField({ label, placeholder, value, onChange }) {
     onChange(event.target.value);
   };
   return (
-    <div className="relative min-w-60 flex-1">
+    <div className="relative min-w-full flex-1 sm:min-w-60">
       <Search size={16} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-600" />
       <input type="search" aria-label={label} placeholder={placeholder} maxLength={100} value={text} onChange={change} className={`${CONTROL} border-navy-200 pl-10`} />
     </div>

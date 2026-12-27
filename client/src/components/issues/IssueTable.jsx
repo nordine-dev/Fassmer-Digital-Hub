@@ -9,10 +9,10 @@ import StatusBadge from '../ui/StatusBadge.jsx';
 const DESCRIPTION = { heading: 'Mangel', render: (issue) => <span className="line-clamp-3">{describeIssue(issue.description)}</span> };
 const BOAT = { heading: 'Boot', render: (issue) => issue.boat?.name ?? 'Unbekannt' };
 const REST = [
-  { heading: 'Kategorie', render: (issue) => <CategoryLabel category={issue.category} /> },
+  { heading: 'Kategorie', render: (issue) => <CategoryLabel category={issue.category} />, minor: true },
   { heading: 'Schweregrad', render: (issue) => <StatusBadge tone={SEVERITY_TONES[issue.severity]}>{label(issue.severity)}</StatusBadge> },
   { heading: 'Zuständig', render: (issue) => issue.assignedTo?.name ?? 'Nicht zugewiesen' },
-  { heading: 'Gemeldet am', render: (issue) => formatDate(issue.createdAt), nowrap: true },
+  { heading: 'Gemeldet am', render: (issue) => formatDate(issue.createdAt), nowrap: true, minor: true },
   { heading: 'Status', render: (issue) => <StatusBadge tone={ISSUE_STATUS_TONES[issue.status]}>{label(issue.status)}</StatusBadge>, badge: true },
 ];
 
@@ -21,7 +21,7 @@ export default function IssueTable({ issues, showBoat = true, showAssignee = tru
   const renderPhoto = showBoat ? (issue, className) => <BoatPhoto type={issue.boat?.type} className={className} /> : undefined;
   return (
     <>
-      <DataList rows={issues} columns={showBoat ? [DESCRIPTION, BOAT, ...rest] : [DESCRIPTION, ...rest]} linkTo={(issue) => `/problems/${issue._id}`} renderPhoto={renderPhoto} smallPhoto />
+      <DataList rows={issues} columns={showBoat ? [DESCRIPTION, BOAT, ...rest] : [DESCRIPTION, ...rest]} linkTo={(issue) => `/problems/${issue._id}`} renderPhoto={renderPhoto} />
       {showBoat && <PhotoNote />}
     </>
   );

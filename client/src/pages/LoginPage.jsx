@@ -21,7 +21,7 @@ export default function LoginPage() {
       footer={
         <>
           {registrationOpen ? <>Noch kein Konto? <Link to="/register" state={state} className="font-semibold text-navy-800 underline">Konto anlegen</Link></> : 'Konten werden von der Administration angelegt.'}
-          {supportContact && <span className="mt-2 block break-words">Hilfe: {supportContact}</span>}
+          {supportContact && <span className="mt-2 block wrap-anywhere">Hilfe: {supportContact}</span>}
         </>
       }
     >

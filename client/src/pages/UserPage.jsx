@@ -98,7 +98,7 @@ function UserContent({ user, onUpdate }) {
     <>
       <div className="flex flex-wrap items-center gap-3">
         <UserAvatar user={user} className="size-14 text-lg" />
-        <h1 className="text-3xl font-semibold tracking-tight break-words">{user.name}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{user.name}</h1>
         <UserStatusBadge user={user} />
       </div>
       <div className="mt-6 space-y-6">
