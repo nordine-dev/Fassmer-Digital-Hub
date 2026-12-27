@@ -10,8 +10,8 @@ const DASHBOARDS = {
   technician: { role: 'technician', issuesByStatus: [{ name: 'Open', count: 7 }], issuesBySeverity: [{ name: 'High', count: 7 }], issues: [] },
 };
 const MENUS = {
-  admin: ['Übersicht', 'Boote', 'Bootsprüfungen', 'Wartungsmängel', 'KI-Assistent', 'Benutzer', 'Einstellungen', 'Systemstatus'],
-  inspector: ['Übersicht', 'Boote', 'Bootsprüfungen', 'Wartungsmängel', 'KI-Assistent', 'Einstellungen', 'Systemstatus'],
+  admin: ['Übersicht', 'Boote', 'Bootsprüfungen', 'Wartungsmängel', 'Benutzer', 'Einstellungen', 'Systemstatus'],
+  inspector: ['Übersicht', 'Boote', 'Bootsprüfungen', 'Wartungsmängel', 'Einstellungen', 'Systemstatus'],
   technician: ['Übersicht', 'Wartungsmängel', 'Einstellungen', 'Systemstatus'],
 };
 const OWN_TEXT = { admin: 'Nicht zugewiesene Mängel', inspector: 'Meine Arbeit', technician: 'Offene Aufträge, älteste zuerst' };
@@ -27,7 +27,7 @@ describe.each(['admin', 'inspector', 'technician'])('%s', (role) => {
   });
 
   it('is stopped at pages of other roles without asking the API', async () => {
-    const forbidden = { admin: [], inspector: ['/users', '/users/new'], technician: ['/users', '/boats', '/inspections/new', '/assistant'] }[role];
+    const forbidden = { admin: [], inspector: ['/users', '/users/new'], technician: ['/users', '/boats', '/inspections/new'] }[role];
     for (const address of forbidden) {
       const { requests } = renderApp(address, { user: person(role) });
       expect((await screen.findAllByText('Keine Berechtigung')).length).toBeGreaterThan(0);

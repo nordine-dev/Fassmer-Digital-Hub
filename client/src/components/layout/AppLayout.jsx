@@ -1,11 +1,15 @@
 import { Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { can } from '../../utils/permissions.js';
+import AssistantChat from '../ai/AssistantChat.jsx';
 import Brand from './Brand.jsx';
 import DemoNotice from './DemoNotice.jsx';
 import Sidebar from './Sidebar.jsx';
 
 export default function AppLayout() {
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -50,9 +54,10 @@ export default function AppLayout() {
         </div>
       )}
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8 2xl:max-w-7xl">
+      <main className="mx-auto max-w-6xl px-4 pt-6 pb-24 sm:px-8 sm:pt-8 2xl:max-w-7xl">
         <Outlet />
       </main>
+      {can(user, 'assistant') && <AssistantChat key={user._id} />}
     </div>
   );
 }

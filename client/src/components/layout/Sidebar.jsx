@@ -1,4 +1,4 @@
-import { Activity, Bot, ClipboardCheck, LayoutDashboard, LogOut, Settings, Ship, TriangleAlert, Users } from 'lucide-react';
+import { Activity, ClipboardCheck, LayoutDashboard, LogOut, Settings, Ship, TriangleAlert, Users } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { label } from '../../utils/labels.js';
@@ -12,7 +12,6 @@ const NAV_ITEMS = [
   { to: '/boats', label: 'Boote', icon: Ship, area: 'boats' },
   { to: '/inspections', label: 'Bootsprüfungen', icon: ClipboardCheck, area: 'inspections' },
   { to: '/problems', label: 'Wartungsmängel', icon: TriangleAlert, area: 'problems' },
-  { to: '/assistant', label: 'KI-Assistent', icon: Bot, area: 'assistant' },
   { to: '/users', label: 'Benutzer', icon: Users, area: 'users' },
   { to: '/settings', label: 'Einstellungen', icon: Settings, area: 'settings' },
   { to: '/status', label: 'Systemstatus', icon: Activity },

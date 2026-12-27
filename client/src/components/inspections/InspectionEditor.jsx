@@ -89,7 +89,7 @@ export default function InspectionEditor({ inspection, onCompleted }) {
         <Field label="Allgemeine Bemerkungen" multiline rows={3} maxLength={5000} disabled={dialog.busy} value={draft.generalNotes} onChange={(event) => { const { value } = event.target; setDraft((current) => ({ ...current, generalNotes: value })); }} />
       </Card>
 
-      <div className="sticky bottom-0 z-10 -mx-4 mt-6 border-t border-navy-200 bg-white px-4 py-3 shadow-lg sm:mx-0 sm:rounded-t-xl sm:border-x sm:px-5">
+      <div data-bottom-bar className="sticky bottom-0 z-10 -mx-4 mt-6 border-t border-navy-200 bg-white px-4 py-3 shadow-lg sm:mx-0 sm:rounded-t-xl sm:border-x sm:px-5">
         {errorCount > 0 && <p role="alert" className="mb-2 text-sm font-medium text-red-700">{plural(errorCount, 'Angabe fehlt', 'Angaben fehlen')} noch, bevor Sie die Prüfung abschließen können.</p>}
         {autosave.status === 'error' && <div className="mb-3"><Alert action={<Button variant="secondary" onClick={autosave.flush}>Erneut versuchen</Button>}>Nicht gespeichert: {autosave.error}</Alert></div>}
         <div className="flex flex-wrap items-center justify-between gap-3">

@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import PublicLayout from './components/layout/PublicLayout.jsx';
 import { AnyVisitor, GuestOnly, RequireAccess, RequireAuth } from './components/RouteGuards.jsx';
-import AssistantPage from './pages/AssistantPage.jsx';
 import BoatDetailPage from './pages/BoatDetailPage.jsx';
 import BoatFormPage from './pages/BoatFormPage.jsx';
 import BoatsPage from './pages/BoatsPage.jsx';
@@ -52,9 +51,8 @@ export default function App() {
         </Route>
         <Route path="problems" element={<IssuesPage />} />
         <Route path="problems/:id" element={<IssuePage />} />
-        <Route element={<RequireAccess area="assistant" />}>
-          <Route path="assistant" element={<AssistantPage />} />
-        </Route>
+        {/* The assistant is a chat on every page now. Old links still lead somewhere. */}
+        <Route path="assistant" element={<Navigate to="/dashboard" replace />} />
         <Route element={<RequireAccess area="users" />}>
           <Route path="users" element={<UsersPage />} />
           <Route path="users/new" element={<NewUserPage />} />

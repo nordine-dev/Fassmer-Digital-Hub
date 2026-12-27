@@ -173,7 +173,7 @@ Fehlt der Schlüssel, ist Gemini nicht erreichbar oder ist eine Antwort unbrauch
 
 | Ort | Funktion |
 |---|---|
-| Seite KI-Assistent | Schlägt zu einer Beschreibung Kategorie und erste Prüfschritte vor oder fragt nach. Es wird nichts gespeichert. |
+| Chat unten rechts auf jeder Seite | Schlägt zu einer Beschreibung Kategorie und erste Prüfschritte vor oder fragt nach. Es wird nichts gespeichert. |
 | Seite eines Mangels | Schlägt erste Prüfschritte vor und speichert sie beim Mangel |
 | Seite Wartungsmängel | Fasst die offenen Mängel zusammen |
 
