@@ -30,7 +30,7 @@ export default function SettingsPage() {
       <div className="mt-8 grid gap-6 lg:grid-cols-[14rem_1fr]">
         <nav aria-label="Einstellungen" className="flex flex-wrap gap-1 self-start lg:flex-col">
           {sections.map(({ path, label, icon: Icon }) => (
-            <NavLink key={path} to={`/settings/${path}`} className={({ isActive }) => `flex items-center gap-2.5 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors lg:border-b-0 lg:border-l-4 ${isActive ? 'border-accent bg-white text-navy-900' : 'border-transparent text-navy-600 hover:bg-white hover:text-navy-900'}`}>
+            <NavLink key={path} to={`/settings/${path}`} className={({ isActive }) => `flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? 'bg-white text-navy-900 shadow-card [&>svg]:text-chart-1' : 'text-navy-600 hover:bg-white hover:text-navy-900'}`}>
               <Icon size={17} aria-hidden="true" />{label}
             </NavLink>
           ))}

@@ -19,23 +19,28 @@ export default function BoatForm({ boat = EMPTY, submitLabel, cancelTo, onSave }
     onSave({ ...values, yearOfManufacture: Number(values.yearOfManufacture), ...(photo !== undefined && { photo }) }),
   );
   return (
-    <Card className="mt-6">
-      <form onSubmit={onSubmit} noValidate className="space-y-6">
-        {formError && <Alert>{formError}</Alert>}
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Bootsname" maxLength={100} {...field('name')} />
-          <Field label="Kennnummer" maxLength={30} hint="Muss eindeutig sein, zum Beispiel LB-0042" {...field('identificationNumber')} />
-          <Field label="Typ" options={BOAT_TYPES} placeholder="Typ wählen" {...field('type')} />
-          <Field label="Hersteller" maxLength={100} {...field('manufacturer')} />
-          <Field label="Baujahr" inputMode="numeric" maxLength={4} {...field('yearOfManufacture')} />
-          <Field label="Status" options={BOAT_STATUSES} {...field('status')} />
-        </div>
-        <BoatPhotoField boat={boat} photo={photo} onChange={setPhoto} preparing={preparing} onPreparing={setPreparing} />
-        <div className="flex justify-end gap-3">
-          <Button variant="secondary" to={cancelTo}>Abbrechen</Button>
-          <Button type="submit" disabled={busy || preparing}>{busy ? 'Wird gespeichert' : submitLabel}</Button>
-        </div>
-      </form>
-    </Card>
+    <form onSubmit={onSubmit} noValidate className="mt-6 space-y-6">
+      {formError && <Alert>{formError}</Alert>}
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+        <Card>
+          <h2 className="font-semibold">Bootsdaten</h2>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <Field label="Bootsname" maxLength={100} {...field('name')} />
+            <Field label="Kennnummer" maxLength={30} hint="Muss eindeutig sein, zum Beispiel LB-0042" {...field('identificationNumber')} />
+            <Field label="Typ" options={BOAT_TYPES} placeholder="Typ wählen" {...field('type')} />
+            <Field label="Hersteller" maxLength={100} {...field('manufacturer')} />
+            <Field label="Baujahr" inputMode="numeric" maxLength={4} {...field('yearOfManufacture')} />
+            <Field label="Status" options={BOAT_STATUSES} {...field('status')} />
+          </div>
+        </Card>
+        <Card>
+          <BoatPhotoField boat={boat} photo={photo} onChange={setPhoto} preparing={preparing} onPreparing={setPreparing} />
+        </Card>
+      </div>
+      <div className="flex justify-end gap-3">
+        <Button variant="secondary" to={cancelTo}>Abbrechen</Button>
+        <Button type="submit" disabled={busy || preparing}>{busy ? 'Wird gespeichert' : submitLabel}</Button>
+      </div>
+    </form>
   );
 }

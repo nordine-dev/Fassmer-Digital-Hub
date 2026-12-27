@@ -11,7 +11,7 @@ export default function ConfirmDialog({ open, title, children, confirmLabel, con
   }, [open]);
 
   return (
-    <dialog ref={ref} onCancel={(event) => { event.preventDefault(); if (!busy) onCancel(); }} aria-label={title} className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl p-6 text-navy-900 shadow-xl backdrop:bg-navy-900/60">
+    <dialog ref={ref} onCancel={(event) => { event.preventDefault(); if (!busy) onCancel(); }} aria-label={title} className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl p-6 text-navy-900 shadow-xl backdrop:bg-navy-900/50 backdrop:backdrop-blur-sm">
       <h2 className="text-lg font-semibold">{title}</h2>
       <div className="mt-2 mb-6 space-y-4 text-sm leading-relaxed text-navy-600">
         {children}

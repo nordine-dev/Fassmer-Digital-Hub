@@ -15,7 +15,7 @@ export default function DataList({ rows, columns, linkTo, renderPhoto, smallPhot
   return (
     <div className="@container">
       <table className="hidden w-full text-left text-sm @4xl:table">
-        <thead className="border-b border-navy-100 bg-navy-50 text-xs text-navy-600">
+        <thead className="border-b border-navy-100 bg-navy-50/60 text-xs text-navy-600">
           <tr>
             {renderPhoto && <th scope="col" className="py-3 pl-5 font-semibold">Foto</th>}
             {columns.map(({ heading }) => (
@@ -25,8 +25,8 @@ export default function DataList({ rows, columns, linkTo, renderPhoto, smallPhot
         </thead>
         <tbody className="divide-y divide-navy-100">
           {rows.map((row) => (
-            <tr key={row._id} className="hover:bg-navy-50">
-              {renderPhoto && <td className={`py-3 pl-5 ${smallPhoto ? 'w-23' : 'w-32'}`}>{renderPhoto(row, smallPhoto ? 'h-12 w-18' : 'h-18 w-27')}</td>}
+            <tr key={row._id} className="transition-colors hover:bg-navy-50/70">
+              {renderPhoto && <td className={`py-3 pl-5 ${smallPhoto ? 'w-23' : 'w-32'}`}>{renderPhoto(row, smallPhoto ? 'h-12 w-18 rounded-md' : 'h-18 w-27 rounded-lg')}</td>}
               <td className="px-5 py-4 break-words">
                 <Link to={linkTo(row)} className="font-semibold text-navy-800 hover:underline">{title.render(row)}</Link>
               </td>
@@ -41,7 +41,7 @@ export default function DataList({ rows, columns, linkTo, renderPhoto, smallPhot
       <ul className="grid gap-px bg-navy-100 @xl:grid-cols-2 @4xl:hidden">
         {rows.map((row) => (
           <li key={row._id} className="relative bg-white p-5 last:odd:col-span-full hover:bg-navy-50">
-            {renderPhoto?.(row, 'mb-4 aspect-3/2 w-full')}
+            {renderPhoto?.(row, 'mb-4 aspect-3/2 w-full rounded-lg')}
             <div className="flex flex-wrap items-start justify-between gap-2">
               {/* The stretched link makes the whole card a tap target. */}
               <Link to={linkTo(row)} className="min-w-0 font-semibold break-words text-navy-800 after:absolute after:inset-0">{title.render(row)}</Link>

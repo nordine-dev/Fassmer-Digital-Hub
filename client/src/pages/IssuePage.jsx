@@ -41,7 +41,7 @@ function IssueContent({ issue, disclaimer, onUpdate }) {
       </div>
       <h1 className="mt-3 text-xl font-semibold break-words">{describeIssue(issue.description)}</h1>
       <Card className="mt-6 flex flex-col gap-6 sm:flex-row">
-        <BoatPhoto type={issue.boat?.type} className="h-36 w-54 shrink-0" />
+        <BoatPhoto type={issue.boat?.type} className="h-36 w-54 shrink-0 rounded-lg" />
         <dl className="grid flex-1 grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-3">
           {details.map(([term, value]) => (
             <div key={term} className="min-w-0">

@@ -27,13 +27,13 @@ export default function MonthlyChart({ months }) {
             >
               <div aria-hidden="true" className="flex h-48 flex-col items-center justify-end border-b border-navy-200 group-hover:bg-navy-50 group-focus-visible:bg-navy-50">
                 <span className="mb-1.5 text-sm font-semibold">{completed}</span>
-                <div className="chart-grow-y flex w-6 flex-col gap-0.5 overflow-hidden rounded-t" style={{ height: `${(completed / max) * 82}%` }}>
+                <div className="chart-grow-y flex w-8 flex-col gap-0.5 overflow-hidden rounded-t-md" style={{ height: `${(completed / max) * 82}%` }}>
                   {withProblems > 0 && <div className={SERIES[1][1]} style={{ flex: withProblems }} />}
                   {clean > 0 && <div className={SERIES[0][1]} style={{ flex: clean }} />}
                 </div>
               </div>
               <p aria-hidden="true" className="mt-2 text-center text-xs text-navy-600">{formatMonth(month)}</p>
-              <div aria-hidden="true" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden w-max -translate-x-1/2 bg-navy-900 px-3 py-2 text-xs text-white shadow-lg group-first:left-0 group-first:translate-x-0 group-last:left-auto group-last:right-0 group-last:translate-x-0 group-hover:block group-focus-visible:block">
+              <div aria-hidden="true" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden w-max -translate-x-1/2 rounded-md bg-navy-900 px-3 py-2 text-xs text-white shadow-lg group-first:left-0 group-first:translate-x-0 group-last:left-auto group-last:right-0 group-last:translate-x-0 group-hover:block group-focus-visible:block">
                 <p className="font-semibold">{formatMonth(month, true)}</p>
                 <p className="mt-0.5">{completed} abgeschlossen</p>
                 <p>{clean} ohne Mängel</p>

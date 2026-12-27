@@ -7,7 +7,7 @@ export default function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <DemoNotice />
-      <header className="border-b-4 border-accent bg-navy-900 px-4 py-5 text-white sm:px-8">
+      <header className="bg-navy-900 px-4 py-5 text-white sm:px-8">
         <Link to="/" className="inline-block">
           <Brand />
         </Link>

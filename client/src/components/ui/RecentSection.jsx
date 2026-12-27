@@ -16,7 +16,7 @@ export default function RecentSection({ title, load, loadKey, shown, allLink, em
         <h2 className="text-lg font-semibold">{title}</h2>
         {data?.total > shown && <Link to={allLink} className="text-sm font-semibold text-navy-700 underline">Alle {data.total} anzeigen</Link>}
       </div>
-      <div className="mt-4 overflow-hidden rounded-xl border border-navy-100 bg-white shadow-sm">
+      <div className="mt-4 overflow-hidden rounded-xl border border-navy-100 bg-white shadow-card">
         {error && <div className="p-5"><Alert action={<Button variant="secondary" onClick={retry}>Erneut versuchen</Button>}>{error}</Alert></div>}
         {!data && !error && <Loading />}
         {data?.total === 0 && <p className="px-6 py-10 text-center text-sm text-navy-600">{empty}</p>}

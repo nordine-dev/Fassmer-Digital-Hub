@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { label } from '../../utils/labels.js';
 import { can } from '../../utils/permissions.js';
+import { UserAvatar } from '../users/UserIdentity.jsx';
 import Brand from './Brand.jsx';
 
 // Users see only the areas their role may use. An entry without an area is for everyone.
@@ -24,15 +25,15 @@ export default function Sidebar({ onNavigate }) {
       <div className="px-5 py-6">
         <Brand />
       </div>
-      <nav aria-label="Hauptmenü" className="flex-1 space-y-1 overflow-y-auto pr-3">
+      <nav aria-label="Hauptmenü" className="flex-1 space-y-1 overflow-y-auto px-3 py-1">
         {NAV_ITEMS.filter(({ area }) => !area || can(user, area)).map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `flex items-center gap-3 border-l-4 px-3 py-2.5 text-sm font-medium transition-colors ${
-                isActive ? 'border-accent bg-navy-800 text-white' : 'border-transparent text-navy-200 hover:bg-navy-800 hover:text-white'
+              `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                isActive ? 'bg-white/12 text-white [&>svg]:text-accent' : 'text-navy-200 hover:bg-white/6 hover:text-white'
               }`
             }
           >
@@ -42,9 +43,12 @@ export default function Sidebar({ onNavigate }) {
         ))}
       </nav>
       <div className="flex items-center gap-3 border-t border-navy-800 px-5 py-4">
-        <Link to="/settings/profil" onClick={onNavigate} title="Mein Profil" className="min-w-0 flex-1 hover:underline">
-          <p className="truncate text-sm font-medium">{user?.name}</p>
-          <p className="text-xs text-navy-300">{label(user?.role)}</p>
+        <Link to="/settings/profil" onClick={onNavigate} title="Mein Profil" className="group flex min-w-0 flex-1 items-center gap-3">
+          {user && <UserAvatar user={user} className="size-9 text-xs ring-2 ring-white/20" />}
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-medium group-hover:underline">{user?.name}</span>
+            <span className="block text-xs text-navy-300">{label(user?.role)}</span>
+          </span>
         </Link>
         <button type="button" onClick={logout} aria-label="Abmelden" title="Abmelden" className="rounded-md p-2 text-navy-200 hover:bg-navy-800 hover:text-white">
           <LogOut size={18} aria-hidden="true" />

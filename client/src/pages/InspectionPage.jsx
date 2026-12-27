@@ -33,7 +33,7 @@ export default function InspectionPage() {
       {inspection && (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <BoatPhoto type={inspection.boatSnapshot.type} className="h-18 w-27 shrink-0" />
+            <BoatPhoto type={inspection.boatSnapshot.type} className="h-18 w-27 shrink-0 rounded-lg" />
             <h1 className="text-2xl font-semibold break-words">Prüfung: {inspection.boatSnapshot.name}</h1>
             <InspectionBadge inspection={inspection} />
             {!open && <div className="sm:ml-auto"><ReportButton inspection={inspection} /></div>}

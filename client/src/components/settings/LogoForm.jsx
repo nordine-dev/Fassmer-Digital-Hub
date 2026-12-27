@@ -42,7 +42,7 @@ export default function LogoForm() {
         <div className="mt-5 flex flex-wrap gap-4">
           {[['Im Menü', 'bg-navy-900'], ['Im Bericht', 'border border-navy-100 bg-white']].map(([caption, background]) => (
             <figure key={caption}>
-              <div className={`flex h-20 w-52 items-center justify-center p-3 ${background}`}><img src={logoAddress(settings.logoVersion)} alt={`Logo: ${caption}`} className="max-h-full max-w-full" /></div>
+              <div className={`flex h-20 w-52 items-center justify-center rounded-lg p-3 ${background}`}><img src={logoAddress(settings.logoVersion)} alt={`Logo: ${caption}`} className="max-h-full max-w-full" /></div>
               <figcaption className="mt-1 text-xs text-navy-600">{caption}</figcaption>
             </figure>
           ))}

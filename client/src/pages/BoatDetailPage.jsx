@@ -73,12 +73,12 @@ export default function BoatDetailPage() {
               )}
             </div>
           </div>
-          <Card className="mt-6">
-            <figure className="mb-6 max-w-md">
-              <BoatPhoto boat={boat} className="aspect-3/2 w-full" />
+          <Card className="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-[24rem_1fr] lg:items-center">
+            <figure>
+              <BoatPhoto boat={boat} className="aspect-3/2 w-full rounded-lg" />
               <figcaption className="mt-2 text-xs text-navy-600">{boat.photoUpdatedAt ? 'Foto dieses Bootes' : `Beispielfoto für den Bootstyp${photo ? `. Foto: ${photo.credit}` : ''}`}</figcaption>
             </figure>
-            <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+            <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
               {details.map(([term, value]) => (
                 <div key={term}>
                   <dt className="text-xs font-medium text-navy-600">{term}</dt>

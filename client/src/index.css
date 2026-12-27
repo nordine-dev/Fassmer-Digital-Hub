@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Design tokens: navy and light blue, white surfaces, square corners. Status colours for meaning only. */
+/* Design tokens: navy and light blue, white surfaces, soft corners and shadows. Status colours for meaning only. */
 @theme {
   --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   --color-navy-50: #f2f5fa;
@@ -15,9 +15,11 @@
   /* Chart series, checked for colour blindness and contrast on white. */
   --color-chart-1: #1f4e9e;
   --color-chart-2: #2f9bd3;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 1rem;
+  --shadow-card: 0 1px 2px rgb(16 30 68 / 0.04), 0 6px 20px -8px rgb(16 30 68 / 0.1);
+  --shadow-lift: 0 2px 4px rgb(16 30 68 / 0.05), 0 14px 30px -10px rgb(16 30 68 / 0.2);
 }
 
 @layer base {

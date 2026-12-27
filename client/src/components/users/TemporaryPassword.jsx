@@ -13,7 +13,7 @@ export default function TemporaryPassword({ user, password }) {
     }
   };
   return (
-    <section role="status" className="border border-l-4 border-navy-100 border-l-accent bg-white p-6">
+    <section role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-6">
       <h2 className="font-semibold">Temporäres Passwort für {user.name}</h2>
       <p className="mt-1 text-sm text-navy-600">Geben Sie es persönlich oder über einen sicheren Weg weiter. Es wird nur jetzt angezeigt und muss bei der ersten Anmeldung geändert werden.</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">

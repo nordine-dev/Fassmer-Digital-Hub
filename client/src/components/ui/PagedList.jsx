@@ -7,7 +7,7 @@ export default function PagedList({ list, count, loadingLabel, empty, children }
   const { data, error, retry, update } = list;
   return (
     <>
-      <div className="mt-5 overflow-hidden rounded-xl border border-navy-100 bg-white shadow-sm">
+      <div className="mt-5 overflow-hidden rounded-xl border border-navy-100 bg-white shadow-card">
         {error && <div className="p-5"><Alert action={<Button variant="secondary" onClick={retry}>Erneut versuchen</Button>}>{error}</Alert></div>}
         {!data && !error && <Loading label={loadingLabel} />}
         {data && (data.total > 0 && data.page <= data.pages ? children : <div className="px-6 py-16 text-center">{empty}</div>)}
