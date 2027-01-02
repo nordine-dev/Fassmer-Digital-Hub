@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import mongoose from '../config/mongoose.js';
-import { User } from '../models/User.js';
+import { Boat, Inspection, MaintenanceIssue, User } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { escapeRegex } from '../utils/escapeRegex.js';
 import { diff, recordAudit } from './auditService.js';
@@ -99,6 +99,32 @@ export function changeStatus(id, active, actor) {
     await user.save({ session });
     await recordAudit({ action: active ? 'user.activated' : 'user.deactivated', actor, target: user }, session);
     return user;
+  });
+}
+
+/** Whether a boat, inspection or issue names this account. One query at a time, as a transaction requires. */
+async function hasRecords(id, session) {
+  const references = [
+    [Boat, { $or: [{ createdBy: id }, { assignedInspectors: id }] }],
+    [Inspection, { inspector: id }],
+    [MaintenanceIssue, { $or: [{ reportedBy: id }, { assignedTo: id }, { 'history.by': id }] }],
+  ];
+  for (const [model, filter] of references) {
+    if (await model.exists(filter).session(session)) return true;
+  }
+  return false;
+}
+
+/** Only accounts without records can be deleted. The audit history stays, because it holds a copy of the name. */
+export async function deleteUser(id, actor) {
+  refuseSelf(id, actor, 'Sie können Ihr eigenes Konto nicht löschen');
+  await manage(actor, async (session) => {
+    const user = await getUser(id, session);
+    if (await hasRecords(user._id, session)) {
+      throw new AppError(409, 'Zu diesem Konto gibt es Boote, Prüfungen oder Wartungsmängel. Deaktivieren Sie das Konto stattdessen.');
+    }
+    await user.deleteOne({ session });
+    await recordAudit({ action: 'user.deleted', actor, target: user, changes: diff({ email: user.email, role: user.role }, { email: '', role: '' }) }, session);
   });
 }
 

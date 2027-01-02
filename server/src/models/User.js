@@ -18,7 +18,7 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: USER_ROLES, default: 'inspector' },
     phone: { type: String, trim: true, maxlength: 40, default: '' },
     jobTitle: { type: String, trim: true, maxlength: 80, default: '' },
-    // Accounts are deactivated, never deleted, so records keep their author.
+    // Accounts with records are deactivated instead of deleted, so records keep their author.
     active: { type: Boolean, default: true },
     // Set with a temporary password: only the password can be changed until then.
     mustChangePassword: { type: Boolean, default: false },

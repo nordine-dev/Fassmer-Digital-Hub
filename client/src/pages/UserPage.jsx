@@ -1,6 +1,7 @@
+import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { changeRole, changeStatus, getUser, listAudit, resetPassword, updateUser } from '../api/users.js';
+import { useNavigate, useParams } from 'react-router-dom';
+import { changeRole, changeStatus, deleteUser, getUser, listAudit, resetPassword, updateUser } from '../api/users.js';
 import BackLink from '../components/ui/BackLink.jsx';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
@@ -46,6 +47,7 @@ function RoleForm({ user, onChange }) {
 }
 
 function AccessCard({ user, onChange, onPassword }) {
+  const navigate = useNavigate();
   const [dialog, setDialog] = useState({ open: '', busy: false, error: '' });
   const close = () => setDialog({ open: '', busy: false, error: '' });
   const confirm = (open, work) => async () => {
@@ -62,10 +64,11 @@ function AccessCard({ user, onChange, onPassword }) {
   return (
     <Card>
       <h2 className="text-lg font-semibold">Zugang</h2>
-      <p className="mt-1 text-sm text-navy-600">Konten werden nicht gelöscht, damit Prüfungen und Mängel ihrem Verfasser zugeordnet bleiben.</p>
+      <p className="mt-1 text-sm text-navy-600">Löschen lässt sich nur ein Konto ohne Boote, Prüfungen und Mängel. Andere Konten können Sie deaktivieren, damit die Daten ihrem Verfasser zugeordnet bleiben.</p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Button variant="secondary" onClick={() => setDialog({ open: 'password', busy: false, error: '' })}>Passwort zurücksetzen</Button>
         <Button variant={user.active ? 'danger' : 'primary'} onClick={() => setDialog({ open: 'status', busy: false, error: '' })}>{statusTitle}</Button>
+        <Button variant="danger" onClick={() => setDialog({ open: 'delete', busy: false, error: '' })}><Trash2 size={16} aria-hidden="true" />Konto löschen</Button>
       </div>
       <ConfirmDialog
         {...show('password')} title="Passwort zurücksetzen?" confirmLabel="Zurücksetzen" confirmVariant="primary"
@@ -79,6 +82,15 @@ function AccessCard({ user, onChange, onPassword }) {
       </ConfirmDialog>
       <ConfirmDialog {...show('status')} title={`${statusTitle}?`} confirmLabel={user.active ? 'Deaktivieren' : 'Aktivieren'} confirmVariant={user.active ? 'danger' : 'primary'} onConfirm={confirm('status', async () => onChange(await changeStatus(user._id, !user.active)))}>
         <p>{user.active ? `${user.name} wird sofort überall abgemeldet und kann sich nicht mehr anmelden. Alle Daten bleiben erhalten.` : `${user.name} kann sich danach wieder anmelden.`}</p>
+      </ConfirmDialog>
+      <ConfirmDialog
+        {...show('delete')} title="Konto löschen?" confirmLabel="Endgültig löschen"
+        onConfirm={confirm('delete', async () => {
+          await deleteUser(user._id);
+          navigate('/users', { replace: true });
+        })}
+      >
+        <p>Das Konto von {user.name} wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.</p>
       </ConfirmDialog>
     </Card>
   );

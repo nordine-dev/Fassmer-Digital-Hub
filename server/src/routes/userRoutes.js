@@ -19,5 +19,9 @@ userRouter.put('/:id', withId, validate(userSchema), async (req, res) => res.jso
 userRouter.put('/:id/role', withId, validate(roleSchema), async (req, res) => res.json({ user: await users.changeRole(req.valid.params.id, req.valid.body.role, req.user) }));
 userRouter.put('/:id/status', withId, validate(statusSchema), async (req, res) => res.json({ user: await users.changeStatus(req.valid.params.id, req.valid.body.active, req.user) }));
 userRouter.post('/:id/reset-password', withId, async (req, res) => sendSecret(res, 200, await users.resetPassword(req.valid.params.id, req.user)));
+userRouter.delete('/:id', withId, async (req, res) => {
+  await users.deleteUser(req.valid.params.id, req.user);
+  res.status(204).end();
+});
 
 auditRouter.get('/', validate(auditListSchema, 'query'), async (req, res) => res.json(await listAudit(req.valid.query)));

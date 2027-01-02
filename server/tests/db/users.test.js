@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { AuditLog, User } from '../../src/models/index.js';
+import { AuditLog, Boat, Inspection, MaintenanceIssue, User } from '../../src/models/index.js';
 import { buildApp, clearTestDatabase, closeTestDatabase, createUser, openTestDatabase } from '../helpers/testDatabase.js';
 
 let app;
@@ -97,6 +97,48 @@ describe('user management', () => {
     expect((await call('get', '/auth/me', undefined, session)).status).toBe(401);
     expect((await login('inspector@example.com', temporaryPassword)).status).toBe(200);
     expect(await actions()).toEqual(['user.passwordReset', 'user.deactivated', 'user.activated']);
+  });
+});
+
+describe('deleting accounts', () => {
+  const remove = (who, as = admin) => call('delete', `/users/${who.user.id}`, undefined, as);
+
+  it('removes an account without records, ends its session and keeps the history', async () => {
+    expect((await remove(inspector)).status).toBe(204);
+    expect((await call('get', `/users/${inspector.user.id}`)).status).toBe(404);
+    expect((await call('get', '/auth/me', undefined, inspector)).status).toBe(401);
+    expect((await remove(inspector)).status).toBe(404);
+    expect(await actions()).toEqual(['user.deleted']);
+    expect(await AuditLog.findOne()).toMatchObject({ actorName: 'Test admin', targetName: 'Test inspector' });
+  });
+
+  it('keeps every account that a record names', async () => {
+    const id = inspector.user._id;
+    const author = admin.user._id;
+    const boat = { name: 'Testboot', identificationNumber: 'TEST-001', type: 'Tender', manufacturer: 'Test', yearOfManufacture: 2020 };
+    const issue = { boat: author, category: 'Other', description: 'Testmangel', reportedBy: author };
+    const event = { type: 'Note', notes: 'Testnotiz', at: new Date(), by: id, byName: 'Test inspector' };
+    const records = [
+      [Boat, { ...boat, createdBy: id }],
+      [Boat, { ...boat, createdBy: author, assignedInspectors: [id] }],
+      [Inspection, { boat: author, boatSnapshot: boat, inspector: id, inspectorName: 'Test inspector', checklist: [{ category: 'Battery system', label: 'Charge indicator' }] }],
+      [MaintenanceIssue, { ...issue, reportedBy: id }],
+      [MaintenanceIssue, { ...issue, assignedTo: id }],
+      [MaintenanceIssue, { ...issue, history: [event] }],
+    ];
+    for (const [model, values] of records) {
+      const record = await model.create(values);
+      expect((await remove(inspector)).status).toBe(409);
+      await record.deleteOne();
+    }
+    expect(await User.countDocuments()).toBe(2);
+    expect(await actions()).toEqual([]);
+  });
+
+  it('is for admins only, and never for the own account', async () => {
+    expect((await remove(admin, inspector)).status).toBe(403);
+    expect((await remove(admin)).status).toBe(409);
+    expect(await User.countDocuments()).toBe(2);
   });
 });
 

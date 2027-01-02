@@ -49,10 +49,27 @@ describe('user management', () => {
     expect(screen.getByRole('button', { name: 'Konto aktivieren' })).toBeInTheDocument();
   });
 
+  it('asks before deleting, shows a refusal and returns to the list', async () => {
+    let calls = 0;
+    renderApp('/users/inspector-1', {
+      user: admin,
+      routes: { 'GET /users/inspector-1': { user: other }, 'GET /users': page('users'), 'GET /audit': page('entries'), 'DELETE /users/inspector-1': () => (++calls === 1 ? refuse(409, 'Deaktivieren Sie das Konto stattdessen.') : { status: 204 }) },
+    });
+    await screen.findByRole('heading', { name: 'Test inspector' });
+    await click('Konto löschen');
+    expect(calls).toBe(0);
+    const dialog = screen.getByRole('dialog', { name: 'Konto löschen?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Endgültig löschen' }));
+    expect(await within(dialog).findByText('Deaktivieren Sie das Konto stattdessen.')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Endgültig löschen' }));
+    expect(await screen.findByRole('heading', { name: 'Benutzerverwaltung' })).toBeInTheDocument();
+    expect(calls).toBe(2);
+  });
+
   it('offers no role or status change for the own account', async () => {
     renderApp('/users/admin-1', { user: admin, routes: { 'GET /users/admin-1': { user: admin }, 'GET /audit': page('entries') } });
     expect(await screen.findByText(/Dies ist Ihr eigenes Konto/)).toBeInTheDocument();
-    for (const name of ['Rolle ändern', 'Konto deaktivieren', 'Passwort zurücksetzen']) expect(screen.queryByRole('button', { name })).toBeNull();
+    for (const name of ['Rolle ändern', 'Konto deaktivieren', 'Konto löschen', 'Passwort zurücksetzen']) expect(screen.queryByRole('button', { name })).toBeNull();
   });
 });
 

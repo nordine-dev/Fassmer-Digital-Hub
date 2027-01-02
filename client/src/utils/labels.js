@@ -55,6 +55,7 @@ const LABELS = {
   'user.roleChanged': 'Rolle geändert',
   'user.activated': 'Konto aktiviert',
   'user.deactivated': 'Konto deaktiviert',
+  'user.deleted': 'Konto gelöscht',
   'user.passwordReset': 'Passwort zurückgesetzt',
   'user.passwordChanged': 'Passwort geändert',
   'user.passwordRecovered': 'Passwort per E-Mail zurückgesetzt',

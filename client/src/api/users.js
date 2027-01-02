@@ -8,6 +8,7 @@ export const resetPassword = async (id) => (await api.post(`/users/${id}/reset-p
 export const updateUser = async (id, values) => (await api.put(`/users/${id}`, values)).data.user;
 export const changeRole = async (id, role) => (await api.put(`/users/${id}/role`, { role })).data.user;
 export const changeStatus = async (id, active) => (await api.put(`/users/${id}/status`, { active })).data.user;
+export const deleteUser = (id) => api.delete(`/users/${id}`);
 export const listAudit = async (params, signal) => (await api.get('/audit', { params, signal })).data;
 
 /** Every active account with a role, page by page, for selection lists. */
