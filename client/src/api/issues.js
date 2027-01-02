@@ -8,6 +8,8 @@ export const startRepair = async (id, notes) => (await api.post(`/issues/${id}/s
 export const addIssueNote = async (id, notes) => (await api.post(`/issues/${id}/notes`, { notes })).data;
 export const resolveIssue = async (id, notes) => (await api.post(`/issues/${id}/resolve`, { notes })).data;
 export const reopenIssue = async (id, notes) => (await api.post(`/issues/${id}/reopen`, { notes })).data;
+/** Admins only. */
+export const deleteIssue = (id) => api.delete(`/issues/${id}`);
 export const suggestForIssue = async (id) => (await api.post(`/issues/${id}/suggestion`)).data;
 
 export const analyzeProblem = async (description) => (await api.post('/ai/analyze', { description })).data.analysis;

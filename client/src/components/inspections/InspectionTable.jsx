@@ -16,12 +16,12 @@ const REST = [
 const ID_NUMBER = { heading: 'Kennnummer', render: (row) => row.boatSnapshot.identificationNumber, minor: true };
 
 /** On a boat's own page the boat columns are left out. */
-export default function InspectionTable({ inspections, showBoat = true }) {
+export default function InspectionTable({ inspections, showBoat = true, renderActions }) {
   const columns = showBoat ? [BOAT, ID_NUMBER, DATE, ...REST] : [DATE, ...REST];
   const renderPhoto = showBoat ? (row, className) => <BoatPhoto type={row.boatSnapshot.type} className={className} /> : undefined;
   return (
     <>
-      <DataList rows={inspections} columns={columns} linkTo={(row) => `/inspections/${row._id}`} renderPhoto={renderPhoto} />
+      <DataList rows={inspections} columns={columns} linkTo={(row) => `/inspections/${row._id}`} renderPhoto={renderPhoto} renderActions={renderActions} />
       {showBoat && <PhotoNote />}
     </>
   );

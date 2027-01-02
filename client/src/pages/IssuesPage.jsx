@@ -1,5 +1,6 @@
 import { listIssues } from '../api/issues.js';
 import ProblemSummary from '../components/ai/ProblemSummary.jsx';
+import DeleteIssue from '../components/issues/DeleteIssue.jsx';
 import IssueTable from '../components/issues/IssueTable.jsx';
 import Button from '../components/ui/Button.jsx';
 import FilterSelect from '../components/ui/FilterSelect.jsx';
@@ -22,7 +23,7 @@ const FILTERS = [
 const ASSIGNED = { name: 'assigned', label: 'Zuweisung', all: 'Alle Zuweisungen', options: [{ value: 'none', label: 'Nicht zugewiesen' }] };
 
 export default function IssuesPage() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const technician = user.role === 'technician';
   const list = useListQuery(listIssues);
   const { params, update, reset, data } = list;
@@ -45,7 +46,7 @@ export default function IssuesPage() {
         loadingLabel="Mängel werden geladen"
         empty={<p className="font-semibold">{filtered ? 'Keine Mängel entsprechen den Filtern' : technician ? 'Ihnen sind keine Mängel zugewiesen' : 'Noch keine Mängel gemeldet'}</p>}
       >
-        <IssueTable issues={data?.issues ?? []} showAssignee={!technician} />
+        <IssueTable issues={data?.issues ?? []} showAssignee={!technician} renderActions={isAdmin ? (issue) => <DeleteIssue issue={issue} compact onDeleted={list.removed} /> : undefined} />
       </PagedList>
     </>
   );

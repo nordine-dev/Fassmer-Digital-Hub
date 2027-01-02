@@ -1,6 +1,9 @@
+import mongoose from '../config/mongoose.js';
 import { MaintenanceIssue } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
+import { CATEGORY_LABELS } from '../utils/labels.js';
 import { issueScope } from './accessService.js';
+import { recordAudit } from './auditService.js';
 import { requireAssignable } from './userService.js';
 
 const UNRESOLVED = { status: { $ne: 'Resolved' } };
@@ -85,6 +88,18 @@ export async function reopenIssue(id, notes, user) {
   issue.status = 'Open';
   addEvent(issue, 'Reopened', notes, user);
   return issue.save();
+}
+
+/** Deletes a problem with its history and leaves an audit entry, or does neither. For admins only (enforced by the route). */
+export async function deleteIssue(id, user) {
+  const issue = await getIssue(id, user);
+  const day = issue.createdAt.toISOString().slice(0, 10).split('-').reverse().join('.');
+  const name = `${issue.boat?.name ?? 'Unbekannt'}, ${CATEGORY_LABELS[issue.category]}, gemeldet am ${day}`;
+  await mongoose.connection.transaction(async (session) => {
+    const { deletedCount } = await MaintenanceIssue.deleteOne({ _id: issue._id }, { session });
+    if (deletedCount === 0) throw new AppError(404, 'Mangel nicht gefunden');
+    await recordAudit({ action: 'issue.deleted', actor: user, target: { name } }, session);
+  });
 }
 
 /** Stores an AI suggestion with the problem. It never changes status or severity. */

@@ -16,12 +16,12 @@ const REST = [
   { heading: 'Status', render: (issue) => <StatusBadge tone={ISSUE_STATUS_TONES[issue.status]}>{label(issue.status)}</StatusBadge>, badge: true },
 ];
 
-export default function IssueTable({ issues, showBoat = true, showAssignee = true }) {
+export default function IssueTable({ issues, showBoat = true, showAssignee = true, renderActions }) {
   const rest = showAssignee ? REST : REST.filter((column) => column.heading !== 'Zuständig');
   const renderPhoto = showBoat ? (issue, className) => <BoatPhoto type={issue.boat?.type} className={className} /> : undefined;
   return (
     <>
-      <DataList rows={issues} columns={showBoat ? [DESCRIPTION, BOAT, ...rest] : [DESCRIPTION, ...rest]} linkTo={(issue) => `/problems/${issue._id}`} renderPhoto={renderPhoto} />
+      <DataList rows={issues} columns={showBoat ? [DESCRIPTION, BOAT, ...rest] : [DESCRIPTION, ...rest]} linkTo={(issue) => `/problems/${issue._id}`} renderPhoto={renderPhoto} renderActions={renderActions} />
       {showBoat && <PhotoNote />}
     </>
   );

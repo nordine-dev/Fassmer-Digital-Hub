@@ -11,6 +11,10 @@ export const begin = async (req, res) => send(res, await issues.startRepair(req.
 export const note = async (req, res) => send(res, await issues.addNote(req.valid.params.id, req.valid.body.notes, req.user));
 export const resolve = async (req, res) => send(res, await issues.resolveIssue(req.valid.params.id, req.valid.body.notes, req.user));
 export const reopen = async (req, res) => send(res, await issues.reopenIssue(req.valid.params.id, req.valid.body.notes, req.user));
+export const remove = async (req, res) => {
+  await issues.deleteIssue(req.valid.params.id, req.user);
+  res.status(204).end();
+};
 
 export const suggest = (ai) => async (req, res) => {
   const { issue, analysis } = await issues.suggestForIssue(req.valid.params.id, req.user, ai);

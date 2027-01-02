@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { Boat, MaintenanceIssue } from '../../src/models/index.js';
+import { AuditLog, Boat, MaintenanceIssue } from '../../src/models/index.js';
 import { buildApp, clearTestDatabase, closeTestDatabase, createUser, openTestDatabase } from '../helpers/testDatabase.js';
 
 let app;
@@ -68,6 +68,20 @@ describe('resolving problems', () => {
   it('cannot be marked as resolved without a resolution', async () => {
     issue.status = 'Resolved';
     await expect(issue.save()).rejects.toThrow(/Behebungsvermerk/);
+  });
+});
+
+describe('deleting problems', () => {
+  it('is for admins only, removes one problem and leaves an audit entry', async () => {
+    const kept = await report();
+    expect((await call('delete', `/issues/${issue.id}`)).status).toBe(403);
+    expect((await call('delete', `/issues/${issue.id}`, admin)).status).toBe(204);
+    expect((await MaintenanceIssue.find()).map(({ id }) => id)).toEqual([kept.id]);
+    const log = await AuditLog.find();
+    expect(log).toMatchObject([{ action: 'issue.deleted', actorName: 'Test admin', target: null }]);
+    expect(log[0].targetName).toMatch(/^Testboot, Notbeleuchtung, gemeldet am /);
+    expect((await call('delete', `/issues/${issue.id}`, admin)).status).toBe(404);
+    expect(await AuditLog.countDocuments()).toBe(1);
   });
 });
 

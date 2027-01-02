@@ -9,9 +9,10 @@ const cell = (column) => (column.minor ? 'hidden @min-[58rem]:table-cell' : '');
  * The switch depends on the list's own width, so it also fits beside the sidebar.
  * The first column links to the record; a column marked "badge" stands beside the title on phones.
  * With renderPhoto(row, className), each record also shows a picture.
+ * With renderActions(row), each record also has buttons of its own.
  * @param {{ heading: string, render: (row: any) => any, badge?: boolean, nowrap?: boolean, minor?: boolean }[]} columns
  */
-export default function DataList({ rows, columns, linkTo, renderPhoto }) {
+export default function DataList({ rows, columns, linkTo, renderPhoto, renderActions }) {
   const [title, ...others] = columns;
   const badge = others.find((column) => column.badge);
   const details = others.filter((column) => !column.badge);
@@ -25,6 +26,7 @@ export default function DataList({ rows, columns, linkTo, renderPhoto }) {
               {columns.map((column) => (
                 <th key={column.heading} scope="col" className={`px-3 py-3 font-semibold whitespace-nowrap first:pl-5 last:pr-5 ${cell(column)}`}>{column.heading}</th>
               ))}
+              {renderActions && <th scope="col" className="py-3 pr-4"><span className="sr-only">Aktionen</span></th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-navy-100">
@@ -37,6 +39,7 @@ export default function DataList({ rows, columns, linkTo, renderPhoto }) {
                 {others.map((column) => (
                   <td key={column.heading} className={`px-3 py-3 tabular-nums last:pr-5 ${column.nowrap ? 'whitespace-nowrap' : 'min-w-26'} ${cell(column)}`}>{column.render(row)}</td>
                 ))}
+                {renderActions && <td className="w-12 py-3 pr-4 text-right">{renderActions(row)}</td>}
               </tr>
             ))}
           </tbody>
@@ -62,6 +65,8 @@ export default function DataList({ rows, columns, linkTo, renderPhoto }) {
                 </div>
               ))}
             </dl>
+            {/* Above the stretched link, so the buttons can be tapped. */}
+            {renderActions && <div className="relative z-1 mt-2 flex justify-end">{renderActions(row)}</div>}
           </li>
         ))}
       </ul>

@@ -1,6 +1,7 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getIssue, reopenIssue } from '../api/issues.js';
 import BoatPhoto from '../components/boats/BoatPhoto.jsx';
+import DeleteIssue from '../components/issues/DeleteIssue.jsx';
 import IssueActionForm from '../components/issues/IssueActionForm.jsx';
 import IssueAssignment from '../components/issues/IssueAssignment.jsx';
 import IssueHistory from '../components/issues/IssueHistory.jsx';
@@ -21,6 +22,7 @@ import { can, canWorkOnIssue } from '../utils/permissions.js';
 import { useLoad } from '../utils/useLoad.js';
 
 function IssueContent({ issue, disclaimer, onUpdate }) {
+  const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
   const resolved = issue.status === 'Resolved';
   const canManage = canWorkOnIssue(user, issue);
@@ -38,6 +40,7 @@ function IssueContent({ issue, disclaimer, onUpdate }) {
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge tone={ISSUE_STATUS_TONES[issue.status]}>{label(issue.status)}</StatusBadge>
         <StatusBadge tone={SEVERITY_TONES[issue.severity]}>Schweregrad: {label(issue.severity)}</StatusBadge>
+        {isAdmin && <div className="ml-auto"><DeleteIssue issue={issue} onDeleted={() => navigate('/problems', { replace: true })} /></div>}
       </div>
       <h1 className="mt-3 text-xl font-semibold wrap-anywhere">{describeIssue(issue.description)}</h1>
       <Card className="mt-6 flex flex-col gap-6 sm:flex-row">

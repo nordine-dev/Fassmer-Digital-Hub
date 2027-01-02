@@ -44,7 +44,7 @@ const status = async (...args) => (await call(...args)).status;
 const RULES = [
   ['admin', ['get', '/users'], ['post', '/users'], ['get', `/users/${none}`], ['put', `/users/${none}`], ['put', `/users/${none}/role`], ['put', `/users/${none}/status`], ['post', `/users/${none}/reset-password`]],
   ['admin', ['get', '/audit'], ['get', '/settings'], ['put', '/settings/company', { email: 'x' }], ['put', '/settings/report'], ['put', '/settings/general'], ['put', '/settings/security'], ['put', '/settings/logo']],
-  ['admin', ['delete', `/boats/${none}`], ['put', `/boats/${none}/inspectors`], ['put', `/issues/${none}/technician`], ['post', `/issues/${none}/reopen`]],
+  ['admin', ['delete', `/boats/${none}`], ['put', `/boats/${none}/inspectors`], ['put', `/issues/${none}/technician`], ['post', `/issues/${none}/reopen`], ['delete', `/issues/${none}`], ['delete', `/inspections/${none}/completed`]],
   ['admin inspector', ['get', '/boats'], ['post', '/boats'], ['get', `/boats/${none}`], ['put', `/boats/${none}`]],
   ['admin inspector', ['get', '/inspections'], ['post', '/inspections'], ['get', `/inspections/${none}`], ['get', `/inspections/${none}/pdf`], ['put', `/inspections/${none}`], ['post', `/inspections/${none}/complete`], ['delete', `/inspections/${none}`]],
   ['admin inspector', ['post', '/ai/analyze'], ['get', '/ai/summary'], ['post', `/issues/${none}/suggestion`]],

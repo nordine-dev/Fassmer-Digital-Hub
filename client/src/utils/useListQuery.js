@@ -40,5 +40,13 @@ export function useListQuery(fetchPage) {
       { replace: name === 'search' },
     );
 
-  return { ...state, params, update, reset: () => setParams({}), retry: () => setAttempt((n) => n + 1) };
+  const retry = () => setAttempt((n) => n + 1);
+  /** After deleting one entry. Deleting the last one of a page leads to the page before it. */
+  const removed = () => {
+    const { page, pages, total } = state.data;
+    if (page > 1 && page === pages && (total - 1) % pageSize === 0) update('page', String(page - 1));
+    else retry();
+  };
+
+  return { ...state, params, update, removed, reset: () => setParams({}), retry };
 }

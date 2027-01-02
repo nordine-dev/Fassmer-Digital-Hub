@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { getInspection } from '../api/inspections.js';
 import BoatPhoto from '../components/boats/BoatPhoto.jsx';
 import DeleteInspection from '../components/inspections/DeleteInspection.jsx';
@@ -16,6 +16,7 @@ import { useLoad } from '../utils/useLoad.js';
 
 export default function InspectionPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
   const { data: inspection, error, retry, setData } = useLoad((signal) => getInspection(id, signal), id);
   const open = inspection?.status === 'In progress';
@@ -37,7 +38,7 @@ export default function InspectionPage() {
             <BoatPhoto type={inspection.boatSnapshot.type} className="h-18 w-27 shrink-0 rounded-lg" />
             <h1 className="text-2xl font-semibold wrap-anywhere">Prüfung: {inspection.boatSnapshot.name}</h1>
             <InspectionBadge inspection={inspection} />
-            {!open && <div className="flex flex-wrap items-start gap-3 sm:ml-auto"><ReportButton inspection={inspection} />{isAdmin && <DeleteInspection inspection={inspection} />}</div>}
+            {!open && <div className="flex flex-wrap items-start gap-3 sm:ml-auto"><ReportButton inspection={inspection} />{isAdmin && <DeleteInspection inspection={inspection} onDeleted={() => navigate('/inspections', { replace: true })} />}</div>}
           </div>
           <p className="mt-2 max-w-3xl text-sm text-navy-600">
             Dieses Protokoll gibt die erfassten Ergebnisse wieder. Es bestätigt nicht, dass das Boot sicher betrieben werden kann. Diese Entscheidung trifft ausschließlich qualifiziertes Fachpersonal.

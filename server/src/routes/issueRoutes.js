@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { assign, begin, get, list, note, reopen, resolve, suggest } from '../controllers/issueController.js';
+import { assign, begin, get, list, note, remove, reopen, resolve, suggest } from '../controllers/issueController.js';
 import { requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { issueAssignmentSchema, issueIdSchema, issueListSchema, issueNotesSchema } from '../validators/issueValidators.js';
@@ -16,6 +16,7 @@ export function createIssueRouter(ai, aiLimiter) {
   router.post('/:id/notes', withId, validate(issueNotesSchema), note);
   router.post('/:id/resolve', withId, validate(issueNotesSchema), resolve);
   router.post('/:id/reopen', requireRole('admin'), withId, validate(issueNotesSchema), reopen);
+  router.delete('/:id', requireRole('admin'), withId, remove);
   router.post('/:id/suggestion', requireRole('admin', 'inspector'), aiLimiter, withId, suggest(ai));
   return router;
 }

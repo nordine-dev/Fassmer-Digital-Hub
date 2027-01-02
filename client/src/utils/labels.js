@@ -62,6 +62,7 @@ const LABELS = {
   'user.sessionsEnded': 'Andere Sitzungen beendet',
   'settings.updated': 'Einstellungen geändert',
   'inspection.deleted': 'Prüfung gelöscht',
+  'issue.deleted': 'Wartungsmangel gelöscht',
   // Languages and page sizes
   de: 'Deutsch',
   10: '10 Einträge',

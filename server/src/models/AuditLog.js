@@ -13,7 +13,7 @@ const auditLogSchema = new mongoose.Schema(
     action: fixed({ type: String, required: true, enum: AUDIT_ACTIONS }),
     actor: fixed({ type: ObjectId, ref: 'User', required: true }),
     actorName: fixed({ type: String, required: true }),
-    // The changed account. Empty for settings and deleted inspections, which only leave their name.
+    // The changed account. Empty for settings and for deleted inspections and issues, which only leave their name.
     target: fixed({ type: ObjectId, ref: 'User', default: null }),
     targetName: fixed({ type: String, default: '' }),
     changes: fixed({ type: [changeSchema], default: [] }),
