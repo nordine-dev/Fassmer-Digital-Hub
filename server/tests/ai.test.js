@@ -46,6 +46,48 @@ describe('demo assistant', () => {
     expect(result.checks[0]).not.toMatch(/Halten Sie Personen fern/);
   });
 
+  it.each([
+    ['Der Motor startet erst nach mehreren Versuchen.', 'Other', 'Motor und Antrieb'],
+    ['Kühlwasser tropft an einem Schlauch', 'Other', 'Kühlung'],
+    ['Die Lenkung ist schwergängig', 'Other', 'Lenkung und Ruder'],
+    ['Die Bilgenpumpe läuft nicht an', 'Other', 'Bilge und Lenzanlage'],
+    ['Die Sicherung fliegt immer wieder raus', 'Other', 'Bordelektrik'],
+    ['Der Sitz ist locker', 'Other', 'Sitze und Innenausstattung'],
+    ['Die Lampe im Motorraum flackert', 'Emergency lighting', 'Notbeleuchtung'],
+    ['Die Batterie entlädt sich zu schnell.', 'Battery system', 'Batterieanlage'],
+    ['EPIRB blinkt rot', 'Communication equipment', 'Funk und Kommunikation'],
+    ['Die Tür quietscht', 'Doors and hatches', 'Türen und Luken'],
+    ['Getriebe verliert Öl', 'Other', 'Motor und Antrieb'],
+    ['Mikrofon am Funk hat Wackelkontakt', 'Communication equipment', 'Funk und Kommunikation'],
+    ['Seat belt is torn', 'Safety equipment', 'Sicherheitsausrüstung'],
+    ['Rettungsring fehlt', 'Safety equipment', 'Sicherheitsausrüstung'],
+    ['Gelcoat platzt am Bug ab', 'Hull visual inspection', 'Sichtprüfung des Rumpfes'],
+  ])('kennt den Bereich: %s', async (description, category, area) => {
+    const result = await ask(description);
+    expect(result).toMatchObject({ status: 'answered', category });
+    expect(result.summary).toContain(`Betroffener Bereich: ${area}.`);
+    expect([...result.checks, result.technicianReason].join(' ')).not.toMatch(/\d/);
+  });
+
+  it('uses the description for stored problems of the category "Other"', async () => {
+    expect((await ask('Motor: startet nicht', 'Other')).summary).toContain('Motor und Antrieb');
+    expect((await ask('Es wackelt und fehlt', 'Other')).status).toBe('needs_clarification');
+  });
+
+  it('fragt nach einer Antwort nicht endlos weiter', async () => {
+    expect((await ask('Die Antenne')).status).toBe('needs_clarification');
+    expect(await ask('Die Antenne\nSeit gestern')).toMatchObject({ status: 'answered', category: 'Communication equipment', technicianRequired: true });
+    expect((await ask('Hallo\nSeit gestern')).status).toBe('needs_clarification');
+  });
+
+  it.each(['Dieselgeruch im Innenraum', 'Es riecht nach Diesel', 'Kraftstoff tropft auf den Boden', 'Säure läuft aus der Batterie', 'Es riecht verbrannt am Schaltkasten', 'Ich habe einen Stromschlag bekommen'])('erkennt die Gefahr: %s', async (description) => {
+    expect((await ask(description)).checks[0]).toMatch(/Halten Sie Personen fern/);
+  });
+
+  it.each(['Kraftstofffilter ist verschmutzt, Motor stottert', 'The fire extinguisher is expired'])('meldet keine falsche Gefahr: %s', async (description) => {
+    expect((await ask(description)).checks[0]).not.toMatch(/Halten Sie Personen fern/);
+  });
+
   it.each(['Irgendetwas stimmt da', 'Eine kleine Sache ist natürlich nicht geschlossen', 'Die Funktion fehlt'])('verwechselt keine Wortteile: %s', async (description) => {
     expect(await ask(description)).toMatchObject({ status: 'needs_clarification', category: 'Other' });
   });

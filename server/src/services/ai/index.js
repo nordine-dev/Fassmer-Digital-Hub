@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ISSUE_CATEGORIES } from '../../models/constants.js';
 import { AppError } from '../../utils/AppError.js';
-import { demoProvider } from './demoProvider.js';
+import { demoProvider, hazardSteps } from './demoProvider.js';
 import { createGeminiProvider } from './geminiProvider.js';
 
 // To add a provider: implement analyze() and summarize(), use it in createAiFromEnv(),
@@ -42,6 +42,7 @@ const asksForVerdict = (value) => ASKS_FOR_VERDICT.test(value) || GERMAN_VERDICT
 /**
  * Wraps a provider. Its output is untrusted: it must match the schema and must not
  * contain a safety verdict. The disclaimer is added here, never by the provider.
+ * Dangers are not left to a model: for smoke, fuel, acid and the like, the fixed steps always apply.
  * @param {object} [fallback] another AI service that answers whenever this provider fails
  */
 export function createAiService(name, provider = PROVIDERS[name], fallback = null) {
@@ -61,7 +62,10 @@ export function createAiService(name, provider = PROVIDERS[name], fallback = nul
     async analyze(input) {
       const result = await run(() => provider.analyze(input), analysisSchema);
       if (!result) return { ...(await fallback.analyze(input)), fallback: true };
-      return asksForVerdict(input.description) ? { ...result, safetyAnswer: SAFETY_ANSWER } : result;
+      const danger = hazardSteps(input.description);
+      // A question back would only cost time in a danger, so the demo rules answer instead.
+      const answer = !danger ? result : result.status === 'answered' ? { ...result, ...danger } : { ...(await demoProvider.analyze(input)), source: 'demo', disclaimer: DISCLAIMER };
+      return asksForVerdict(input.description) ? { ...answer, safetyAnswer: SAFETY_ANSWER } : answer;
     },
     async summarize(issues) {
       const result = await run(() => provider.summarize(issues), summarySchema);

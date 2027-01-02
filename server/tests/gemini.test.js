@@ -60,6 +60,21 @@ describe('Gemini answers', () => {
     expect((await ai.analyze({ description: 'Licht defekt. Dürfen wir auslaufen?' })).safetyAnswer).toMatch(/kann nicht beurteilen/);
   });
 
+  it('replaces the steps of the model with the fixed ones in a danger', async () => {
+    const { ai } = setup(replies({ ...answer, category: 'Other', checks: ['Den Tank aus der Nähe ansehen.'], technicianRequired: false }));
+    const result = await ai.analyze({ description: 'Dieselgeruch im Innenraum' });
+    expect(result).toMatchObject({ source: 'gemini', technicianRequired: true, possibleCauses: answer.possibleCauses });
+    expect(result.checks[0]).toMatch(/Halten Sie Personen fern/);
+    expect(result.checks).not.toContain('Den Tank aus der Nähe ansehen.');
+  });
+
+  it('answers a danger at once, even if the model asks back', async () => {
+    const { ai } = setup(replies({ ...answer, status: 'needs_clarification', questions: ['Wo genau?'] }));
+    const result = await ai.analyze({ description: 'Es kommt Rauch aus dem Kasten' });
+    expect(result).toMatchObject({ status: 'answered', source: 'demo', disclaimer: DISCLAIMER });
+    expect(result.checks[0]).toMatch(/Halten Sie Personen fern/);
+  });
+
   it('never sends boat names, but shows them in the summary', async () => {
     const { ai, generateContent } = setup(replies({ summary: 'Boot-2 zuerst.', recommendations: ['Boot-1 danach prüfen.', 'Boot-9 bleibt.'] }));
     const issues = [{ category: 'Other', severity: 'Low', boatName: 'Seeadler' }, { category: 'Other', severity: 'High', boatName: 'Möwe' }];
