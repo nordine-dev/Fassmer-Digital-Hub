@@ -3,6 +3,7 @@ import mongoose from '../config/mongoose.js';
 import { Boat, Inspection, MaintenanceIssue } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { boatScope, inspectionScope } from './accessService.js';
+import { recordAudit } from './auditService.js';
 
 export const snapshotBoat = ({ name, identificationNumber, type, manufacturer, yearOfManufacture }) => ({
   name, identificationNumber, type, manufacturer, yearOfManufacture,
@@ -90,6 +91,18 @@ export async function completeInspection(id, user) {
     if (issues.length > 0) await MaintenanceIssue.insertMany(issues, { session });
   });
   return result;
+}
+
+/** Deletes a completed inspection with its issues and leaves an audit entry, or does nothing. For admins only (enforced by the route). */
+export async function deleteCompletedInspection(id, user) {
+  await mongoose.connection.transaction(async (session) => {
+    const inspection = await getInspection(id, user, session);
+    if (inspection.status !== 'Completed') throw new AppError(409, 'Diese Prüfung ist noch nicht abgeschlossen. Verwerfen Sie sie stattdessen.');
+    await MaintenanceIssue.deleteMany({ inspection: inspection._id }, { session });
+    await inspection.deleteOne({ session });
+    const day = inspection.inspectionDate.toISOString().slice(0, 10).split('-').reverse().join('.');
+    await recordAudit({ action: 'inspection.deleted', actor: user, target: { name: `${inspection.boatSnapshot.name}, ${day}, ${inspection.inspectorName}` } }, session);
+  });
 }
 
 /** Discards an unfinished inspection. The status filter protects one completed a moment ago. */

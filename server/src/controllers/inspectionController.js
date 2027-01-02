@@ -25,3 +25,8 @@ export const discard = async (req, res) => {
   await inspections.discardInspection(req.valid.params.id, req.user);
   res.status(204).end();
 };
+
+export const removeCompleted = async (req, res) => {
+  await inspections.deleteCompletedInspection(req.valid.params.id, req.user);
+  res.status(204).end();
+};

@@ -11,7 +11,7 @@ export default function AuditSection() {
   return (
     <div>
       <h2 className="text-lg font-semibold">Änderungsprotokoll</h2>
-      <p className="mt-1 mb-5 text-sm text-navy-600">Änderungen an Benutzern, Rollen und Einstellungen. Einträge können nicht geändert oder gelöscht werden.</p>
+      <p className="mt-1 mb-5 text-sm text-navy-600">Änderungen an Benutzern, Rollen und Einstellungen sowie gelöschte Prüfungen. Einträge können nicht geändert oder gelöscht werden.</p>
       <FilterSelect label="Vorgang" all="Alle Vorgänge" options={AUDIT_ACTIONS} value={list.params.get('action')} onChange={(value) => list.update('action', value)} />
       <PagedList list={list} count={(total) => plural(total, 'Eintrag', 'Einträge')} loadingLabel="Protokoll wird geladen" empty={<p className="font-semibold">Keine Einträge vorhanden</p>}>
         <AuditList entries={list.data?.entries ?? []} />

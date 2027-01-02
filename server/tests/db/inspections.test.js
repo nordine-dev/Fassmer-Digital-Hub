@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { Boat, Inspection, MaintenanceIssue } from '../../src/models/index.js';
+import { AuditLog, Boat, Inspection, MaintenanceIssue } from '../../src/models/index.js';
 import { buildApp, clearTestDatabase, closeTestDatabase, createUser, openTestDatabase } from '../helpers/testDatabase.js';
 
 const app = buildApp();
@@ -114,13 +114,43 @@ describe('completing', () => {
   });
 });
 
+describe('deleting completed inspections', () => {
+  const finish = async () => {
+    const inspection = await begin();
+    await call('put', `/${inspection._id}`).send(answers(inspection, { 0: { result: 'Problem', severity: 'High', problemDescription: 'Loose bracket' } }));
+    await call('post', `/${inspection._id}/complete`);
+    return `/${inspection._id}/completed`;
+  };
+
+  it('removes the record with its issues only, and leaves an audit entry', async () => {
+    const url = await finish();
+    const unrelated = await MaintenanceIssue.create({ boat: boat._id, reportedBy: owner.user._id, category: 'Other', description: 'Another issue' });
+    expect((await call('delete', url, admin)).status).toBe(204);
+    expect(await Inspection.countDocuments()).toBe(0);
+    expect((await MaintenanceIssue.find()).map((issue) => issue.id)).toEqual([unrelated.id]);
+    expect(await AuditLog.find()).toMatchObject([{ action: 'inspection.deleted', actorName: 'Test admin', target: null }]);
+    expect((await AuditLog.findOne()).targetName).toMatch(/^Testboot, \d\d\.\d\d\.\d{4}, Test owner$/);
+    expect((await call('delete', url, admin)).status).toBe(404);
+  });
+
+  it('is refused to inspectors, and for open inspections', async () => {
+    const url = await finish();
+    expect((await call('delete', url)).status).toBe(403);
+    const open = await begin();
+    expect((await call('delete', `/${open._id}/completed`, admin)).status).toBe(409);
+    expect(await Inspection.countDocuments()).toBe(2);
+    expect(await MaintenanceIssue.countDocuments()).toBe(1);
+    expect(await AuditLog.countDocuments()).toBe(0);
+  });
+});
+
 describe('access', () => {
   it('requires sign-in everywhere', async () => {
     const id = '0'.repeat(24);
     const api = request(app);
     const responses = await Promise.all([
       api.get('/api/inspections'), api.post('/api/inspections'), api.get(`/api/inspections/${id}`), api.put(`/api/inspections/${id}`),
-      api.post(`/api/inspections/${id}/complete`), api.delete(`/api/inspections/${id}`), api.get('/api/dashboard'),
+      api.post(`/api/inspections/${id}/complete`), api.delete(`/api/inspections/${id}`), api.delete(`/api/inspections/${id}/completed`), api.get('/api/dashboard'),
     ]);
     expect(new Set(responses.map((r) => r.status))).toEqual(new Set([401]));
   });

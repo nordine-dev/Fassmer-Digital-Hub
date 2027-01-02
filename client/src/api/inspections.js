@@ -19,3 +19,5 @@ export async function downloadReport(id) {
 }
 
 export const discardInspection = (id) => api.delete(`/inspections/${id}`);
+/** Admins only. Also deletes the maintenance issues of the inspection. */
+export const deleteCompletedInspection = (id) => api.delete(`/inspections/${id}/completed`);

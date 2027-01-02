@@ -61,6 +61,7 @@ const LABELS = {
   'user.passwordRecovered': 'Passwort per E-Mail zurückgesetzt',
   'user.sessionsEnded': 'Andere Sitzungen beendet',
   'settings.updated': 'Einstellungen geändert',
+  'inspection.deleted': 'Prüfung gelöscht',
   // Languages and page sizes
   de: 'Deutsch',
   10: '10 Einträge',
