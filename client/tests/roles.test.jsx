@@ -10,9 +10,9 @@ const DASHBOARDS = {
   technician: { role: 'technician', issuesByStatus: [{ name: 'Open', count: 7 }], issuesBySeverity: [{ name: 'High', count: 7 }], issues: [] },
 };
 const MENUS = {
-  admin: ['Übersicht', 'Boote', 'Bootsprüfungen', 'Wartungsmängel', 'Benutzer', 'Einstellungen', 'Systemstatus'],
-  inspector: ['Übersicht', 'Boote', 'Bootsprüfungen', 'Wartungsmängel', 'Einstellungen', 'Systemstatus'],
-  technician: ['Übersicht', 'Wartungsmängel', 'Einstellungen', 'Systemstatus'],
+  admin: ['Übersicht', 'Boote', 'Bootsprüfungen', 'Wartungsmängel', 'Benutzer', 'Einstellungen'],
+  inspector: ['Übersicht', 'Boote', 'Bootsprüfungen', 'Wartungsmängel', 'Einstellungen'],
+  technician: ['Übersicht', 'Wartungsmängel', 'Einstellungen'],
 };
 const OWN_TEXT = { admin: 'Nicht zugewiesene Mängel', inspector: 'Meine Arbeit', technician: 'Offene Aufträge, älteste zuerst' };
 
@@ -39,7 +39,7 @@ describe.each(['admin', 'inspector', 'technician'])('%s', (role) => {
   it('sees only the settings of the role', async () => {
     renderApp('/settings/unternehmen', { user: person(role), routes: { 'GET /settings': { settings: { company: {} } } } });
     const tabs = within(await screen.findByRole('navigation', { name: 'Einstellungen' })).getAllByRole('link');
-    expect(tabs).toHaveLength(role === 'admin' ? 7 : 2);
+    expect(tabs).toHaveLength(role === 'admin' ? 8 : 3);
     if (role !== 'admin') expect(await screen.findByRole('form', { name: 'Mein Profil' })).toBeInTheDocument();
   });
 });

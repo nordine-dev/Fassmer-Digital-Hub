@@ -1,8 +1,9 @@
-import { Building2, FileText, History, KeyRound, ShieldCheck, SlidersHorizontal, UserRound } from 'lucide-react';
+import { Activity, Building2, FileText, History, KeyRound, ShieldCheck, SlidersHorizontal, UserRound } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Navigate, NavLink, useParams } from 'react-router-dom';
 import { ProfileSection, SecuritySection } from '../components/settings/AccountSections.jsx';
 import AuditSection from '../components/settings/AuditSection.jsx';
+import StatusSection from '../components/settings/StatusSection.jsx';
 import { AccessSection, CompanySection, GeneralSection, ReportSection } from '../components/settings/SystemSections.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -16,6 +17,7 @@ const SECTIONS = [
   { path: 'allgemein', label: 'Allgemein und Sprache', icon: SlidersHorizontal, content: GeneralSection, system: true },
   { path: 'zugang', label: 'Zugang', icon: ShieldCheck, content: AccessSection, system: true },
   { path: 'protokoll', label: 'Änderungsprotokoll', icon: History, content: AuditSection, system: true },
+  { path: 'systemstatus', label: 'Systemstatus', icon: Activity, content: StatusSection },
 ];
 
 export default function SettingsPage() {

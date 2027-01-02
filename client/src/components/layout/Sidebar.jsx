@@ -1,4 +1,4 @@
-import { Activity, ClipboardCheck, LayoutDashboard, LogOut, Settings, Ship, TriangleAlert, Users } from 'lucide-react';
+import { ClipboardCheck, LayoutDashboard, LogOut, Settings, Ship, TriangleAlert, Users } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { label } from '../../utils/labels.js';
@@ -6,7 +6,7 @@ import { can } from '../../utils/permissions.js';
 import { UserAvatar } from '../users/UserIdentity.jsx';
 import Brand from './Brand.jsx';
 
-// Users see only the areas their role may use. An entry without an area is for everyone.
+// Users see only the areas their role may use.
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Übersicht', icon: LayoutDashboard, area: 'dashboard' },
   { to: '/boats', label: 'Boote', icon: Ship, area: 'boats' },
@@ -14,7 +14,6 @@ const NAV_ITEMS = [
   { to: '/problems', label: 'Wartungsmängel', icon: TriangleAlert, area: 'problems' },
   { to: '/users', label: 'Benutzer', icon: Users, area: 'users' },
   { to: '/settings', label: 'Einstellungen', icon: Settings, area: 'settings' },
-  { to: '/status', label: 'Systemstatus', icon: Activity },
 ];
 
 export default function Sidebar({ onNavigate }) {
@@ -25,7 +24,7 @@ export default function Sidebar({ onNavigate }) {
         <Brand />
       </div>
       <nav aria-label="Hauptmenü" className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-3 py-1 [scrollbar-width:none]">
-        {NAV_ITEMS.filter(({ area }) => !area || can(user, area)).map(({ to, label, icon: Icon }) => (
+        {NAV_ITEMS.filter(({ area }) => can(user, area)).map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}

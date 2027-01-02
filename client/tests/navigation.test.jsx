@@ -33,3 +33,19 @@ it('keeps the cursor in place while searching, and follows a reset', async () =>
   await userEvent.click(await screen.findByRole('button', { name: 'Alle Boote anzeigen' }));
   await waitFor(() => expect(box).toHaveValue(''));
 });
+
+const health = { 'GET /health': { api: 'ok', database: 'connected', ai: { mode: 'demo' } } };
+
+it('shows the system status in the settings, also for the old address', async () => {
+  renderApp('/status', { user: person('technician'), routes: health });
+  expect(await screen.findByRole('heading', { name: 'Einstellungen' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Systemstatus' })).toHaveAttribute('aria-current', 'page');
+  expect(await screen.findByText('MongoDB Atlas antwortet.')).toBeInTheDocument();
+});
+
+it('shows the system status to guests without signing in', async () => {
+  renderApp('/status', { routes: health });
+  expect(await screen.findByRole('heading', { name: 'Systemstatus' })).toBeInTheDocument();
+  expect(await screen.findByText('MongoDB Atlas antwortet.')).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Einstellungen' })).toBeNull();
+});
